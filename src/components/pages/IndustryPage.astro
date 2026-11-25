@@ -1,6 +1,5 @@
 ---
 import Container from '../ui/Container.astro';
-import ProcessFlow from './ProcessFlow.astro';
 import RelatedLinks from './RelatedLinks.astro';
 import PageCTA from './PageCTA.astro';
 import type { IndustryDefinition } from '../../types/public-pages.ts';
@@ -8,8 +7,65 @@ interface Props {
   industry: IndustryDefinition;
 }
 const { industry } = Astro.props;
+const education = industry.path === '/industries/education/';
+const qualificationIndex = education ? 2 : 1;
 ---
 
+<nav class="service-contents" aria-label="On this industry page">
+  <Container class="service-contents-inner">
+    <span>On this page</span>
+    <a href="#industry-journey">Buyer journey</a>
+    <a href="#industry-handoff">Responsibilities</a>
+    <a href="#industry-fit">Who it fits</a>
+    <a href="#industry-measures">What we measure</a>
+  </Container>
+</nav>
+<section
+  class="page-band page-band-light industry-playbook"
+  aria-labelledby="industry-journey"
+>
+  <Container>
+    <div class="industry-journey-spread">
+      <div>
+        <h2 id="industry-journey">
+          {education
+            ? 'From enquiry to admission'
+            : 'From first contact to opportunity'}
+        </h2>
+        <p class="journey-note">
+          Explore a stage to see how a typical{' '}
+          {education ? 'student enquiry' : 'buying conversation'} moves forward.
+        </p>
+        <ol class="journey-stations">
+          {industry.journey.map((step, index) => (
+            <li>
+              <details name="buyer-journey" open={index === qualificationIndex}>
+                <summary>{step.title}</summary>
+                <p>{step.copy}</p>
+              </details>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <aside class="handoff-panel" aria-labelledby="industry-handoff">
+        <p class="eyebrow">Responsibilities</p>
+        <h3 id="industry-handoff">
+          {education ? 'The handoff to admissions' : 'The handoff to sales'}
+        </h3>
+        <dl>
+          <div>
+            <dt>Markevance</dt>
+            <dd>{industry.agency}</dd>
+          </div>
+          <div>
+            <dt>{education ? 'Your admissions team' : 'Your sales team'}</dt>
+            <dd>{industry.client}</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </Container>
+</section>
 <section class="page-band page-band-light" aria-labelledby="industry-problem">
   <Container>
     <div class="page-split">
@@ -24,38 +80,13 @@ const { industry } = Astro.props;
       </div>
     </div>
     <div class="audience-row">
-      <h3>Where this fits</h3>
+      <h3 id="industry-fit">Where this fits</h3>
       <ul>
         {industry.audience.map((item) => (
           <li>{item}</li>
         ))}
       </ul>
     </div>
-  </Container>
-</section>
-<section class="page-band" data-theme="dark" aria-labelledby="industry-journey">
-  <Container>
-    <p class="eyebrow">FROM INTEREST TO A COMMERCIAL NEXT STEP</p>
-    <h2 id="industry-journey">
-      {industry.name === 'Education'
-        ? 'An enquiry-to-admission journey.'
-        : 'An account-to-opportunity journey.'}
-    </h2>
-    <ProcessFlow
-      steps={industry.journey}
-      caption="Illustrative journey. Stage movement depends on buyer decisions and client follow-through."
-      qualificationIndex={industry.name === 'Education' ? 2 : 1}
-    />
-    <dl class="ownership-split">
-      <div>
-        <dt>Markevance responsibility</dt>
-        <dd>{industry.agency}</dd>
-      </div>
-      <div>
-        <dt>Client responsibility</dt>
-        <dd>{industry.client}</dd>
-      </div>
-    </dl>
   </Container>
 </section>
 <section class="page-band page-band-light" aria-labelledby="industry-work">
@@ -80,7 +111,7 @@ const { industry } = Astro.props;
       </ol>
     </div>
     <div class="system-connection">
-      <h3>Measures to review</h3>
+      <h3 id="industry-measures">What we measure</h3>
       <div>
         <p class="section-context">
           These are reporting definitions, not claimed client results. We report

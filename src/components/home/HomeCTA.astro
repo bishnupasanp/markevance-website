@@ -1,32 +1,27 @@
 ---
 import Container from '../ui/Container.astro';
-import LinkButton from '../ui/LinkButton.astro';
-import Icon from '../ui/Icon.astro';
-import { homeCopy as copy } from '../../data/home.ts';
 ---
 
-<section
-  class="home-section final-cta"
-  data-theme="dark"
-  aria-labelledby="consultation-title"
->
-  <Container>
-    <p class="eyebrow">{copy.final.eyebrow}</p>
-    <div class="final-cta-layout" data-overview-reveal>
-      <h2 id="consultation-title">{copy.final.title}</h2>
-      <div>
-        <p>{copy.final.copy}</p>
-        <div class="home-actions">
-          <LinkButton href="/book-consultation/">
-            {copy.final.primary}
-            <Icon />
-          </LinkButton>
-          <a class="home-text-link" href="/contact/">
-            {copy.final.secondary}
-            <Icon name="arrow-up-right" />
-          </a>
-        </div>
-      </div>
+<section class="studio-contact" aria-labelledby="consultation-title">
+  <Container class="contact-spread">
+    <div>
+      <p class="studio-label">
+        <span class="label-rule" aria-hidden="true"></span> Work with us
+      </p>
+      <h2 id="consultation-title">
+        What’s your next
+        <br />
+        <em>growth priority?</em>
+      </h2>
+    </div>
+    <div class="contact-next">
+      <p>
+        Bring us the part of your pipeline that needs attention. We’ll talk
+        through where to start.
+      </p>
+      <a class="studio-action" href="/book-consultation/">
+        Book a consultation
+      </a>
     </div>
   </Container>
 </section>

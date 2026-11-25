@@ -15,6 +15,7 @@ interface Props extends PageMetadata {
   heading?: string;
   eyebrow?: string;
   intro?: string;
+  image?: string;
   fullWidth?: boolean;
 }
 const {
@@ -22,9 +23,11 @@ const {
   heading,
   eyebrow = 'MARKEVANCE',
   intro,
+  image,
   fullWidth = false,
   ...metadata
 } = Astro.props;
+const hasVisual = Boolean(image) || Astro.slots.has('visual');
 ---
 
 <BaseLayout metadata={metadata}>
@@ -34,23 +37,38 @@ const {
     )}
     <slot name="head" />
   </Fragment>
-  <header class="page-hero" data-theme="dark">
+  <header
+    class:list={['page-hero', { 'page-hero--feature': hasVisual }]}
+    data-theme="dark"
+  >
     <Container>
       {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
-      <Eyebrow class="page-eyebrow">{eyebrow}</Eyebrow>
       <div
         class:list={[
           'page-hero-layout',
-          { 'page-hero-layout--split': Boolean(intro) },
+          { 'page-hero-layout--feature': hasVisual },
         ]}
       >
-        <Heading level={1} id="page-title" class="page-title">
-          {heading ?? metadata.title}
-        </Heading>
-        <div class="page-hero-lead">
+        <div class="page-hero-copy">
+          <Eyebrow class="page-eyebrow">{eyebrow}</Eyebrow>
+          <Heading level={1} id="page-title" class="page-title">
+            {heading ?? metadata.title}
+          </Heading>
           {intro && <p class="page-intro">{intro}</p>}
           <slot name="hero" />
         </div>
+        {image && (
+          <div class="editorial-photo">
+            <img
+              src={image}
+              width="1080"
+              height="810"
+              alt=""
+              fetchpriority="high"
+            />
+          </div>
+        )}
+        <slot name="visual" />
       </div>
     </Container>
   </header>

@@ -80,23 +80,27 @@ for (const route of routes) {
   );
   const forms = [...html.matchAll(/<form\b[^>]*>/g)];
   for (const [form] of forms) {
-    assert.equal(
-      route.path,
-      route.path === '/client-portal/'
-        ? '/client-portal/'
-        : '/book-consultation/',
-      'Only consultation and client sign-in have forms.',
+    assert.ok(
+      [
+        '/client-portal/',
+        '/client-portal/admin/',
+        '/book-consultation/',
+      ].includes(route.path),
+      'Unexpected form route.',
     );
     const action = form.match(/\baction="([^"]+)"/)?.[1];
     assert.ok(
-      route.path === '/client-portal/'
-        ? action === '/client-portal/'
+      route.path.startsWith('/client-portal/')
+        ? action === route.path
         : resolveFormspreeEndpoint(action),
       'Unapproved form destination.',
     );
     assert.match(form, /method="POST"/i);
   }
-  if (route.path !== '/book-consultation/' && route.path !== '/client-portal/')
+  if (
+    route.path !== '/book-consultation/' &&
+    !['/client-portal/', '/client-portal/admin/'].includes(route.path)
+  )
     assert.ok(
       !/type="submit"/i.test(html),
       'Unexpected enabled submission control.',

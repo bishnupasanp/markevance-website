@@ -11,6 +11,15 @@ interface Props {
 const { service } = Astro.props;
 ---
 
+<nav class="service-contents" aria-label="On this service page">
+  <Container class="service-contents-inner">
+    <span>On this page</span>
+    <a href="#service-audience">Who it’s for</a>
+    <a href="#service-work">Scope of work</a>
+    <a href="#service-process">Process</a>
+    <a href="#service-outcomes">Outcomes</a>
+  </Container>
+</nav>
 <section class="page-band page-band-light" aria-labelledby="service-problem">
   <Container>
     <div class="page-split">
@@ -25,7 +34,7 @@ const { service } = Astro.props;
       </div>
     </div>
     <div class="audience-row">
-      <h3>Who this is for</h3>
+      <h3 id="service-audience">Who this is for</h3>
       <ul>
         {service.audience.map((item) => (
           <li>{item}</li>

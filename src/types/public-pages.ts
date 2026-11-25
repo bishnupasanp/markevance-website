@@ -11,8 +11,10 @@ export interface PageLink {
 }
 
 export interface ServiceDefinition {
+  goal: 'demand' | 'follow-up';
   path: SitePath;
   name: string;
+  summary: string;
   title: string;
   headline: string;
   description: string;
@@ -31,6 +33,8 @@ export interface ServiceDefinition {
 export interface IndustryDefinition {
   path: SitePath;
   name: string;
+  image: string;
+  summary: string;
   title: string;
   headline: string;
   description: string;
@@ -47,6 +51,7 @@ export interface IndustryDefinition {
 
 export interface LegalDefinition {
   reviewPending: boolean;
+  revisedOn: string;
   path: SitePath;
   title: string;
   description: string;
@@ -55,5 +60,6 @@ export interface LegalDefinition {
     id: string;
     title: string;
     paragraphs: readonly string[];
+    links?: readonly { label: string; href: string }[];
   }[];
 }

@@ -1,202 +1,102 @@
 ---
 import Container from '../ui/Container.astro';
 import Icon from '../ui/Icon.astro';
-import { engagementModels } from '../../data/home.ts';
+import { services } from '../../data/services.ts';
+import { industries } from '../../data/industries.ts';
 import { getPublishedInsights } from '../../lib/content.ts';
-import type { SitePath } from '../../types/site.ts';
-
 const insights = await getPublishedInsights();
-const services: readonly { title: string; copy: string; href: SitePath }[] = [
-  {
-    title: 'B2B Lead Generation',
-    copy: 'Reach the right businesses. Qualify the next conversation.',
-    href: '/services/b2b-lead-generation/',
-  },
-  {
-    title: 'Paid Acquisition',
-    copy: 'Connect advertising spend with relevant enquiries.',
-    href: '/services/paid-acquisition/',
-  },
-  {
-    title: 'SEO + AEO + GEO',
-    copy: 'Make your expertise easier to discover in search.',
-    href: '/services/seo-aeo-geo/',
-  },
-  {
-    title: 'Fractional SDR',
-    copy: 'Research, outreach and follow-up through to meeting handoff.',
-    href: '/services/fractional-sdr/',
-  },
-  {
-    title: 'CRM & Automation',
-    copy: 'Give every lead an owner and a clear next action.',
-    href: '/services/crm-automation/',
-  },
-];
 ---
 
 <section
-  class="home-section overview-solutions"
+  class="studio-services"
   id="solutions"
-  aria-labelledby="overview-solutions-title"
+  aria-labelledby="services-title"
 >
-  <Container>
-    <div class="overview-heading">
-      <div>
-        <p class="eyebrow">SOLUTIONS</p>
-        <h2 id="overview-solutions-title">
-          The right work.
-          <br />
-          At the right stage.
-        </h2>
-      </div>
-      <p>
-        Start with the bottleneck. Connect the capabilities that help your
-        business move forward.
+  <Container class="service-spread">
+    <div class="studio-section-intro">
+      <p class="studio-label">
+        <span class="label-rule" aria-hidden="true"></span> Solutions
       </p>
-    </div>
-    <ol class="overview-services">
-      {services.map((item, index) => (
-        <li data-overview-reveal>
-          <a class="overview-service-link" href={item.href}>
-            <span class="list-index" aria-hidden="true">
-              0{index + 1}
-            </span>
-            <h3>{item.title}</h3>
-            <p>{item.copy}</p>
-            <span class="service-link-action">
-              Explore service <Icon name="arrow-up-right" />
-            </span>
-          </a>
-        </li>
-      ))}
-    </ol>
-    <div class="overview-models" id="growth-solutions">
-      <p>Three ways to engage</p>
-      <ul aria-label="Engagement models">
-        {engagementModels.map((model) => (
-          <li>{model.name}</li>
-        ))}
-      </ul>
-      <a class="home-text-link" href="/services/#engagement-directory">
-        Compare models <Icon name="arrow-up-right" />
+      <h2 id="services-title">
+        Where does your
+        <br />
+        <em>pipeline stall?</em>
+      </h2>
+      <p>Explore five ways we help your team find buyers and follow up.</p>
+      <a
+        class="studio-link"
+        id="growth-solutions"
+        href="/services/#engagement-directory"
+      >
+        Compare engagement models
       </a>
     </div>
-  </Container>
-</section>
-
-<section
-  class="home-section overview-process"
-  data-theme="dark"
-  aria-labelledby="overview-process-title"
-  id="positioning"
->
-  <Container>
-    <div class="overview-heading" data-overview-reveal>
-      <div>
-        <p class="eyebrow">HOW WE WORK</p>
-        <h2 id="overview-process-title">
-          Every activity needs
-          <br />a next step.
-        </h2>
-      </div>
-      <p>
-        Bring marketing, sales development and measurement into the same
-        conversation.
-      </p>
-    </div>
-    <ol class="overview-process-steps" id="growth-approach">
-      <li data-overview-reveal>
-        <span class="list-index">01 / UNDERSTAND</span>
-        <h3>Find the constraint.</h3>
-        <p>
-          Review your offer, audience and acquisition journey before choosing
-          channels.
-        </p>
-      </li>
-      <li data-overview-reveal>
-        <span class="list-index">02 / CONNECT</span>
-        <h3>Build the handoff.</h3>
-        <p>
-          Connect demand, qualification and follow-up with a clear owner at each
-          stage.
-        </p>
-      </li>
-      <li data-overview-reveal>
-        <span class="list-index">03 / IMPROVE</span>
-        <h3>Follow the evidence.</h3>
-        <p>
-          Review qualified enquiries, meetings and opportunities alongside
-          channel activity.
-        </p>
-      </li>
-    </ol>
-    <div class="overview-accountability">
-      <p>
-        Clear scope. Defined responsibilities. Measures agreed with your team.
-      </p>
-      <a class="home-text-link" href="/how-we-work/">
-        Explore our approach <Icon name="arrow-up-right" />
-      </a>
-    </div>
-  </Container>
-</section>
-
-<section
-  class="home-section overview-industries"
-  aria-labelledby="overview-industries-title"
->
-  <Container>
-    <div class="overview-heading" data-overview-reveal>
-      <div>
-        <p class="eyebrow">NEPAL-FIRST</p>
-        <h2 id="overview-industries-title">Focused on your market.</h2>
-      </div>
-      <p>
-        For established businesses with a working offer and the capacity to
-        grow.
-      </p>
-    </div>
-    <div class="overview-industry-pair">
-      <article data-overview-reveal>
-        <h3>
-          <a href="/industries/technology-software/">
-            Technology & Software <Icon name="arrow-up-right" />
-          </a>
-        </h3>
-        <p>Build qualified pipeline for your sales team.</p>
-      </article>
-      <article data-overview-reveal>
-        <h3>
-          <a href="/industries/education/">
-            Education <Icon name="arrow-up-right" />
-          </a>
-        </h3>
-        <p>Connect enquiry, counselling, application and admission.</p>
-      </article>
-    </div>
-  </Container>
-</section>
-
-{insights.length > 0 && (
-  <section
-    class="home-section overview-insights"
-    aria-labelledby="overview-insights-title"
-  >
-    <Container>
-      <h2 id="overview-insights-title">From our insights.</h2>
-      <ul class="overview-insight-links">
-        {insights.slice(0, 2).map((entry) => (
-          <li>
-            <a
-              class="home-text-link"
-              href={'/insights/' + entry.data.slug + '/'}
-            >
-              {entry.data.title} <Icon name="arrow-up-right" />
+    <div class="service-guide">
+      {services.map((service, index) => (
+        <details name="service-guide" class="guide-row" open={index === 0}>
+          <summary>
+            <span>{service.name}</span>
+            <span class="guide-toggle" aria-hidden="true">
+              <Icon name="plus" />
+            </span>
+          </summary>
+          <div class="guide-copy">
+            <p>{service.summary}</p>
+            <a class="studio-link" href={service.path}>
+              Explore {service.name}
             </a>
-          </li>
-        ))}
-      </ul>
+          </div>
+        </details>
+      ))}
+    </div>
+  </Container>
+</section>
+<section
+  class="studio-sectors"
+  id="positioning"
+  aria-labelledby="sectors-title"
+>
+  <Container>
+    <div class="sector-heading">
+      <div>
+        <p class="studio-label">
+          <span class="label-rule" aria-hidden="true"></span> Industries
+        </p>
+        <h2 id="sectors-title">Who we work with.</h2>
+      </div>
+      <a class="studio-link" id="growth-approach" href="/how-we-work/">
+        Our approach
+      </a>
+    </div>
+    <div class="sector-grid">
+      {industries.map((industry) => (
+        <a class="sector-tile" href={industry.path}>
+          <img
+            src={industry.image}
+            width="887"
+            height="887"
+            loading="lazy"
+            decoding="async"
+            alt=""
+          />
+          <div>
+            <h3>{industry.name}</h3>
+            <p>{industry.summary}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </Container>
+</section>
+{insights.length > 0 && (
+  <section class="studio-insights">
+    <Container>
+      <h2>Latest insights</h2>
+      {insights.slice(0, 2).map((entry) => (
+        <a class="studio-link" href={`/insights/${entry.data.slug}/`}>
+          {entry.data.title}
+        </a>
+      ))}
     </Container>
   </section>
 )}

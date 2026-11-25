@@ -14,18 +14,16 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 <PageLayout
   title={route.title}
-  heading="A clearer direction starts with a conversation."
+  heading="Request a growth consultation."
   eyebrow="GROWTH CONSULTATION"
-  intro="Tell us what you sell, who you want to reach and where growth gets difficult. We’ll use that context to discuss the next useful step for your business."
+  intro="Share your offer, audience and growth priorities so we can prepare for a conversation."
   description="Request a Markevance growth consultation. Share your business context, customer-acquisition challenge and objective for the next 3–6 months."
   path={route.path}
   breadcrumbs={breadcrumbs}
   noindex={!route.indexable}
 >
   <div slot="hero" class="foundation-links">
-    <LinkButton href="#consultation-form">
-      Tell us about your business
-    </LinkButton>
+    <LinkButton href="#consultation-form">Start your brief</LinkButton>
     <a
       class="text-link consultation-whatsapp"
       href="https://wa.me/9779815515225"
@@ -43,13 +41,7 @@ const breadcrumbs: BreadcrumbItem[] = [
       class="consultation-content"
       aria-labelledby="consultation-next-title"
     >
-      <p class="eyebrow">BEFORE WE TALK</p>
-      <h2 id="consultation-next-title">Start with the bottleneck.</h2>
-      <p>
-        Identify the bottleneck before choosing a marketing channel or service.
-        This is intended for established businesses with a working offer,
-        existing customers and capacity to handle more demand.
-      </p>
+      <h2 id="consultation-next-title">What happens next</h2>
       <ol class="consultation-next">
         <li>
           <h3>Share your context</h3>
@@ -73,11 +65,6 @@ const breadcrumbs: BreadcrumbItem[] = [
           </p>
         </li>
       </ol>
-      <p>
-        A consultation is a starting conversation, not a promise of results or
-        an agreed engagement. Scope, responsibilities and fees require a
-        separate discussion.
-      </p>
       <div class="foundation-links">
         <LinkButton href="/services/" variant="secondary">
           Explore solutions
@@ -95,8 +82,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     gap: clamp(2.5rem, 6vw, 6rem);
   }
   .consultation-content {
-    border-top: 2px solid var(--color-text-dark);
-    padding-top: 1.5rem;
+    border: 1px solid var(--border-light);
+    border-radius: 1rem;
+    background: var(--color-surface-light);
+    padding: clamp(1.25rem, 3vw, 2.5rem);
   }
   .consultation-content > .eyebrow {
     font-size: var(--text-small);
@@ -106,7 +95,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     color: var(--color-text-secondary);
   }
   .consultation-content h2 {
-    max-width: 14ch;
+    max-width: 20ch;
   }
   .consultation-next {
     list-style: none;

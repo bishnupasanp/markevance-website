@@ -139,6 +139,12 @@ export const routes: readonly RouteDefinition[] = [
     indexable: false,
   },
   {
+    path: '/client-portal/admin/',
+    title: 'Administration',
+    intent: 'Protected client administration and reporting connections',
+    indexable: false,
+  },
+  {
     path: '/thank-you/',
     title: 'Submission Confirmation',
     intent: 'Accepted submission handoff only',

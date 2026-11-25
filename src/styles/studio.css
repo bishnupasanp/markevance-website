@@ -1,0 +1,42 @@
+.public-site {
+  --studio-accent: #805c32;
+  --logo-width: 12.5rem;
+  --logo-mobile-width: clamp(9rem, 40vw, 12rem);
+  --header-height: 4.5rem;
+  --header-mobile-height: 4rem;
+  --radius-control: 1.65rem;
+  --space-section: clamp(3rem, 6vw, 5.75rem);
+  color: var(--color-text-dark);
+  background: var(--color-background-light);
+}
+html[data-color-mode='light'] .public-site {
+  --color-background-dark: #f2f1ee;
+  --color-background-light: #fcfbf8;
+  --color-surface-light: #f3f2ef;
+  --color-text-dark: #152338;
+  --color-text-secondary: #495665;
+  --border-light: #d8d8d2;
+  --border-dark: #d6d7d5;
+}
+html[data-color-mode='dark'] .public-site {
+  --studio-accent: #dec59e;
+}
+.public-site .brand-artwork .brand-background {
+  fill: transparent;
+}
+.public-site .site-header {
+  --color-background-dark: #0d1b2d;
+}
+html[data-color-mode='light'] .public-site .site-header {
+  --color-background-dark: #fcfbf8;
+}
+.public-site .site-header .button-primary {
+  color: var(--color-background-dark);
+  background: var(--color-text-light);
+  font-size: 0.94rem;
+  padding-inline: 1.35rem;
+}
+.public-site .site-header .button-primary:hover {
+  box-shadow: none;
+  opacity: 0.87;
+}

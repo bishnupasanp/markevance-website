@@ -109,7 +109,7 @@ import ThemeToggle from '../ui/ThemeToggle.astro';
     display: none;
   }
   /* Let enlarged text create two rows instead of colliding with the wordmark. */
-  @container (max-width: 20rem) {
+  @container (max-width: 18rem) {
     :global(.header-inner) {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -123,12 +123,12 @@ import ThemeToggle from '../ui/ThemeToggle.astro';
       );
     }
   }
-  @media (min-width: 80rem) {
+  @media (min-width: 72rem) {
     :global(.header-inner) {
       display: grid;
       grid-template-rows: auto;
       grid-template-columns: var(--logo-width) minmax(0, 1fr) auto;
-      column-gap: 1.5rem;
+      column-gap: 1rem;
       padding-block: calc((var(--header-height) - var(--logo-height)) / 2);
     }
     .mobile-menu {

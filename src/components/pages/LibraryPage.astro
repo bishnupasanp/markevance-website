@@ -14,22 +14,27 @@ const cases = kind === 'case-studies' ? await getPublishedCaseStudies() : [];
 const topics = [
   {
     name: 'B2B Growth',
+    href: '/services/b2b-lead-generation/',
     copy: 'Target accounts, lead quality, buying problems and commercial handoffs.',
   },
   {
     name: 'Technology Marketing',
+    href: '/industries/technology-software/',
     copy: 'How complex products become clear propositions and relevant buying conversations.',
   },
   {
     name: 'Education Marketing',
+    href: '/industries/education/',
     copy: 'Programme information, enquiry quality and counselling-to-admission measurement.',
   },
   {
     name: 'SEO & AI Search',
+    href: '/services/seo-aeo-geo/',
     copy: 'Technical access, useful content and observable search discovery.',
   },
   {
     name: 'Sales Development',
+    href: '/services/fractional-sdr/',
     copy: 'Prospect research, qualification, follow-up and meeting context.',
   },
 ];
@@ -57,27 +62,15 @@ const standards = [
   <Container>
     {kind === 'insights' ? (
       <>
-        <div class="page-split">
-          <div>
-            <p class="eyebrow">PUBLICATION STATUS</p>
-            <h2 id="library-status">
-              {insights.length
-                ? 'Published insights.'
-                : 'The first articles are still being prepared.'}
-            </h2>
-          </div>
-          <div class="page-copy">
-            <p>
-              {insights.length
-                ? 'Explore published analysis with clear authorship and publication dates.'
-                : 'There are no published articles yet. Future insights will explore growth marketing and sales development for technology, software and education businesses.'}
-            </p>
-            <p>
-              In the meantime, the service and industry pages explain our
-              current approach to demand generation, qualification and
-              follow-up.
-            </p>
-          </div>
+        <div class="library-introduction">
+          <h2 id="library-status">
+            {insights.length ? 'Latest articles' : 'Explore by topic'}
+          </h2>
+          <p>
+            {insights.length
+              ? 'Research and practical guidance from Markevance.'
+              : 'Our first articles are in preparation. For now, these service and industry guides are available to read.'}
+          </p>
         </div>
         {insights.length > 0 && (
           <ul class="directory-list">
@@ -101,40 +94,34 @@ const standards = [
             ))}
           </ul>
         )}
-        <div class="library-topics">
-          <h2>Editorial focus</h2>
-          <dl>
-            {topics.map((topic) => (
-              <div>
-                <dt>{topic.name}</dt>
-                <dd>{topic.copy}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {insights.length > 0 && (
+          <h2 class="library-directory-title">Explore by topic</h2>
+        )}
+        <ul class="topic-directory">
+          {topics.map((topic) => (
+            <li>
+              <a href={topic.href}>
+                <h3>{topic.name}</h3>
+                <p>{topic.copy}</p>
+                <span>Read guide</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </>
     ) : (
       <>
-        <div class="page-split">
-          <div>
-            <p class="eyebrow">PUBLICATION STATUS</p>
-            <h2 id="library-status">
-              {cases.length
-                ? 'Verified work.'
-                : 'No verified case studies are published yet.'}
-            </h2>
-          </div>
-          <div class="page-copy">
-            <p>
-              {cases.length
-                ? 'Each published case study has passed evidence and permission review.'
-                : 'We are keeping the library empty until results can be supported and the client has approved publication. Illustrative process diagrams elsewhere on the site are not case-study evidence.'}
-            </p>
-            <p>
-              A future case study should show the decisions, the work and the
-              limits of what the available data can establish.
-            </p>
-          </div>
+        <div class="library-introduction">
+          <h2 id="library-status">
+            {cases.length
+              ? 'Published case studies'
+              : 'Our publication standards'}
+          </h2>
+          <p>
+            {cases.length
+              ? 'Explore projects with documented outcomes and client permission.'
+              : 'Our case study library is awaiting its first verified project. Each story needs evidence and client approval before publication.'}
+          </p>
         </div>
         {cases.length > 0 && (
           <ul class="directory-list">
@@ -154,7 +141,7 @@ const standards = [
           </ul>
         )}
         <div class="library-topics">
-          <h2>What we will document</h2>
+          <h3>What each case study covers</h3>
           <dl>
             {standards.map((standard) => (
               <div>

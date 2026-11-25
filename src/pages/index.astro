@@ -5,7 +5,7 @@ import HomeOverview from '../components/home/HomeOverview.astro';
 import HomeCTA from '../components/home/HomeCTA.astro';
 import { siteConfig } from '../data/site.ts';
 import { getRoute } from '../data/routes.ts';
-import '../styles/home-overview.css';
+import '../styles/studio-home.css';
 ---
 
 <BaseLayout
@@ -16,15 +16,9 @@ import '../styles/home-overview.css';
     noindex: !getRoute('/').indexable,
   }}
 >
-  <div class="homepage homepage-overview" data-homepage>
+  <div class="homepage">
     <HomeHero />
     <HomeOverview />
     <HomeCTA />
   </div>
 </BaseLayout>
-
-<script>
-  import { initializeOverviewMotion } from '../components/motion/overview-motion.ts';
-  // Let the static page and its local fonts settle before decorative work.
-  window.addEventListener('load', initializeOverviewMotion, { once: true });
-</script>

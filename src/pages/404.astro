@@ -8,17 +8,17 @@ import LinkButton from '../components/ui/LinkButton.astro';
   description="The requested page could not be found. Return to the Markevance homepage or explore our solutions."
   path="/404/"
   noindex={true}
-  eyebrow="404 / PAGE NOT FOUND"
-  intro="The address may have changed, or the page may not exist. These routes can help you continue."
+  eyebrow="Error 404"
+  intro="This address may have changed. You can return to the homepage or find a service below."
+  fullWidth
 >
-  <h2>Find your next step.</h2>
-  <div class="foundation-links">
+  <div slot="hero" class="foundation-links">
     <LinkButton href="/">Return home</LinkButton>
-    <LinkButton href="/services/" variant="secondary">
+    <a class="mast-link" href="/services/">
       Explore solutions
-    </LinkButton>
-    <LinkButton href="/contact/" variant="secondary">
-      Contact
-    </LinkButton>
+    </a>
+    <a class="mast-link" href="/contact/">
+      Contact us
+    </a>
   </div>
 </PageLayout>

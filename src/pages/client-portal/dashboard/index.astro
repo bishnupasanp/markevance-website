@@ -3,11 +3,11 @@ import PortalLayout from '../../../layouts/PortalLayout.astro';
 import BrandArtwork from '../../../components/ui/BrandArtwork.astro';
 import ThemeToggle from '../../../components/ui/ThemeToggle.astro';
 const sections = [
-  ['overview', 'Overview', '◫'],
-  ['performance', 'Website performance', '↗'],
-  ['work', 'Work & progress', '✓'],
-  ['reports', 'Reports', '▤'],
-  ['workspace', 'Workspace', '⊞'],
+  ['overview', 'Overview'],
+  ['performance', 'Performance'],
+  ['work', 'Work plan'],
+  ['reports', 'Reports'],
+  ['workspace', 'Workspace'],
 ];
 ---
 
@@ -32,23 +32,24 @@ const sections = [
       </div>
       <p class="portal-nav-label">YOUR WORKSPACE</p>
       <nav aria-label="Workspace" class="portal-nav">
-        {sections.map(([id, label, icon]) => (
-          <button
-            type="button"
+        {sections.map(([id, label]) => (
+          <a
+            href={`#${id}`}
             data-section={id}
             aria-current={id === 'overview' ? 'page' : undefined}
           >
-            <span aria-hidden="true">{icon}</span>
             {label}
-            {id === 'work' && <small data-active-count>—</small>}
-          </button>
+            {id === 'work' && (
+              <small>
+                <span class="sr-only">In progress: </span>
+                <span data-active-count>—</span>
+              </small>
+            )}
+          </a>
         ))}
       </nav>
       <div class="portal-sidebar-bottom">
-        <span class="portal-team-icon">M</span>
-        <strong>A team behind the numbers.</strong>
-        <p>Have a question about your website or the next step?</p>
-        <a href="mailto:growwith@markevance.com">Talk to Markevance ↗</a>
+        <a href="mailto:growwith@markevance.com">Contact your project team</a>
       </div>
       <button type="button" class="portal-signout" data-signout>
         ↩ <span>Sign out</span>
@@ -61,7 +62,14 @@ const sections = [
           <strong data-section-breadcrumb>Overview</strong>
         </p>
         <div class="portal-account">
-          <span class="portal-status-dot"></span>
+          <a
+            href="/client-portal/admin/"
+            class="portal-small-button"
+            data-admin-link
+            hidden
+          >
+            Admin
+          </a>
           <span data-account-type>Account access</span>
           <span class="portal-avatar" data-avatar>
             —
@@ -84,13 +92,15 @@ const sections = [
       >
         <div class="portal-heading">
           <div>
-            <p class="portal-kicker">YOUR GROWTH, IN VIEW</p>
-            <h1 data-section-title>Your website, in focus.</h1>
+            <p class="portal-kicker" data-heading-company>
+              Client workspace
+            </p>
+            <h1 data-section-title>Workspace overview</h1>
             <p class="portal-muted" data-section-intro>
-              A shared view of performance, progress and what comes next.
+              Your next priority and the latest website figures.
             </p>
           </div>
-          <div class="portal-period">
+          <div class="portal-period" data-period-controls>
             <label class="sr-only" for="portal-period">
               Reporting period
             </label>
@@ -109,15 +119,44 @@ const sections = [
         </p>
         <div data-portal-content hidden>
           <section
+            class="priority-brief portal-section"
+            data-panel="overview"
+            aria-labelledby="next-step-title"
+          >
+            <div>
+              <p class="brief-label" data-next-status>
+                Current priority
+              </p>
+              <h2 id="next-step-title" data-next-title>
+                Latest work item
+              </h2>
+              <p class="brief-meta" data-next-copy></p>
+              <a class="brief-action" href="#work">
+                View work plan
+              </a>
+            </div>
+          </section>
+          <p
+            class="portal-setup-note portal-section"
+            data-panel="overview performance reports"
+            data-awaiting-report
+            hidden
+          >
+            This reporting period is awaiting its first update. Work progress
+            and workspace details are available in the menu.
+          </p>
+          <section
             class="portal-section"
             data-panel="overview performance"
             aria-label="Key website measures"
+            data-needs-report
           >
             <div class="portal-metrics" data-metrics></div>
           </section>
           <div
             class="portal-chart-grid portal-section"
             data-panel="overview performance"
+            data-needs-traffic
           >
             <section
               class="portal-card traffic-card"
@@ -125,10 +164,8 @@ const sections = [
             >
               <div class="portal-card-heading">
                 <div>
-                  <p class="portal-card-kicker">AUDIENCE</p>
                   <h2 id="traffic-title">Website activity</h2>
                 </div>
-                <span class="portal-card-tag">Visits</span>
               </div>
               <div class="portal-chart-summary">
                 <strong data-visit-total>—</strong>
@@ -161,47 +198,24 @@ const sections = [
             >
               <div class="portal-card-heading">
                 <div>
-                  <p class="portal-card-kicker">ACQUISITION</p>
                   <h2 id="channel-title">Where visits come from</h2>
                 </div>
               </div>
               <div class="portal-donut" data-donut></div>
               <div class="portal-channel-list" data-channels></div>
               <p class="portal-card-note">
-                Channel attribution follows the connected reporting source.
+                Shares are calculated from visits attributed to each channel.
               </p>
             </section>
           </div>
           <section
             class="portal-card portal-section"
-            data-panel="overview"
-            aria-labelledby="next-step-title"
-          >
-            <div class="portal-next-step">
-              <span class="portal-next-icon" aria-hidden="true">
-                ↗
-              </span>
-              <div>
-                <p class="portal-card-kicker">THE NEXT COMMERCIAL STEP</p>
-                <h2 id="next-step-title" data-next-title>
-                  Connect the work to the next conversation.
-                </h2>
-                <p class="portal-muted" data-next-copy></p>
-              </div>
-              <button class="portal-small-button" type="button" data-go-work>
-                View work plan →
-              </button>
-            </div>
-          </section>
-          <section
-            class="portal-card portal-section"
-            data-panel="overview work"
+            data-panel="work"
             aria-labelledby="work-title"
           >
             <div class="portal-card-heading">
               <div>
-                <p class="portal-card-kicker">DELIVERY</p>
-                <h2 id="work-title">What’s moving forward</h2>
+                <h2 id="work-title">Work by status</h2>
               </div>
               <label class="portal-filter-label">
                 Show{' '}
@@ -213,24 +227,28 @@ const sections = [
                 </select>
               </label>
             </div>
-            <div class="portal-work-summary" data-work-summary></div>
-            <div class="portal-task-list" data-tasks></div>
+            <div class="portal-work-board" data-tasks></div>
           </section>
           <section
             class="portal-card portal-section"
             data-panel="performance"
             aria-labelledby="daily-title"
+            data-needs-traffic
           >
             <div class="portal-card-heading">
               <div>
-                <p class="portal-card-kicker">THE DETAIL</p>
                 <h2 id="daily-title">Daily activity</h2>
               </div>
               <button class="portal-small-button" type="button" data-export>
                 Download CSV ↓
               </button>
             </div>
-            <div class="portal-table-wrap">
+            <div
+              class="portal-table-wrap"
+              tabindex="0"
+              role="region"
+              aria-labelledby="daily-title"
+            >
               <table class="portal-table">
                 <thead>
                   <tr>
@@ -248,17 +266,17 @@ const sections = [
             class="portal-card portal-section"
             data-panel="reports"
             aria-labelledby="report-title"
+            data-needs-report
           >
             <div class="portal-card-heading">
               <div>
-                <p class="portal-card-kicker">REPORTING</p>
                 <h2 id="report-title">Your performance summary</h2>
               </div>
               <button class="portal-small-button" type="button" data-export>
                 Download CSV ↓
               </button>
             </div>
-            <p class="portal-muted">
+            <p class="portal-muted" data-report-description>
               Export the selected reporting period with daily visits and the
               previous-period comparison.
             </p>
@@ -266,7 +284,21 @@ const sections = [
               <span class="portal-kicker">MARKEVANCE / WEBSITE REPORT</span>
               <h3 data-report-company>Client website</h3>
               <p data-report-period></p>
-              <div data-report-metrics></div>
+              <div class="report-comparison">
+                <table class="portal-table">
+                  <caption class="sr-only">
+                    Results compared with the previous period
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Measure</th>
+                      <th scope="col">Current</th>
+                      <th scope="col">Previous</th>
+                    </tr>
+                  </thead>
+                  <tbody data-report-metrics></tbody>
+                </table>
+              </div>
               <p>
                 Figures reflect the available source data. Sales outcomes
                 require confirmation from your sales records.
@@ -280,7 +312,6 @@ const sections = [
           >
             <div class="portal-card-heading">
               <div>
-                <p class="portal-card-kicker">ACCOUNT</p>
                 <h2 id="workspace-title">Your connected workspace</h2>
               </div>
             </div>
@@ -310,7 +341,9 @@ const sections = [
                   <strong>Google Analytics 4</strong>
                   <small>Website visits and acquisition</small>
                 </span>
-                <span class="portal-source-status">Awaiting connection</span>
+                <span class="portal-source-status" data-source="ga4">
+                  Awaiting connection
+                </span>
               </div>
               <div>
                 <span class="integration-icon">SC</span>
@@ -318,7 +351,9 @@ const sections = [
                   <strong>Google Search Console</strong>
                   <small>Search visibility and clicks</small>
                 </span>
-                <span class="portal-source-status">Awaiting connection</span>
+                <span class="portal-source-status" data-source="search_console">
+                  Awaiting connection
+                </span>
               </div>
               <div>
                 <span class="integration-icon">M</span>
@@ -339,8 +374,9 @@ const sections = [
           <footer class="portal-dashboard-footer">
             <span data-updated-label></span>
             <span>
-              Built around your next step.{' '}
-              <a href="mailto:growwith@markevance.com">Talk to your team ↗</a>
+              <a href="mailto:growwith@markevance.com">
+                Contact your project team
+              </a>
             </span>
           </footer>
         </div>

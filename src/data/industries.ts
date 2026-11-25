@@ -6,6 +6,8 @@ export const industries: readonly IndustryDefinition[] = [
   {
     path: '/industries/technology-software/',
     name: 'Technology & Software',
+    image: '/images/technology-studio.webp',
+    summary: 'From the first product search to a qualified demo.',
     title: 'Technology & Software Marketing in Nepal',
     headline: 'Connect a strong product to the right buying conversation.',
     description:
@@ -82,6 +84,8 @@ export const industries: readonly IndustryDefinition[] = [
   {
     path: '/industries/education/',
     name: 'Education',
+    image: '/images/education-campus.webp',
+    summary: 'From programme discovery to an admissions conversation.',
     title: 'Education Marketing & Student Enquiries in Nepal',
     headline: 'Build a clearer path from enquiry to admission.',
     description:

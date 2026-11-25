@@ -51,11 +51,9 @@ const path = Astro.url.pathname;
     <LinkButton href="/book-consultation/">
       Let’s talk <Icon name="arrow-up-right" />
     </LinkButton>
-    {mobile && (
-      <a class="menu-portal" href="/client-portal/">
-        Client portal <Icon name="arrow-up-right" />
-      </a>
-    )}
+    <a class="menu-portal" href="/client-portal/">
+      Client portal
+    </a>
   </div>
 </nav>
 <style>
@@ -186,18 +184,26 @@ const path = Astro.url.pathname;
       grid-column: 1 / -1;
     }
   }
-  @media (min-width: 80rem) {
+  @media (min-width: 72rem) {
     .primary-navigation:not(.primary-navigation--mobile) {
       display: flex;
       flex-wrap: nowrap;
       align-items: center;
       justify-content: flex-end;
-      gap: 1.25rem;
+      gap: clamp(1rem, 2vw, 2.5rem);
       grid-column: 2;
       grid-row: 1;
     }
     :global(.button) {
       flex-shrink: 0;
+    }
+    .navigation-actions {
+      flex-wrap: nowrap;
+      gap: 1.15rem;
+    }
+    .menu-portal {
+      order: -1;
+      white-space: nowrap;
     }
     ul {
       flex-wrap: nowrap;
@@ -207,13 +213,13 @@ const path = Astro.url.pathname;
     ul a {
       white-space: nowrap;
       padding: 0.5rem 0.625rem;
-      border-radius: 999px;
       color: var(--color-text-muted-dark);
     }
     a[data-active='true'],
     ul a:hover {
-      background: var(--color-surface-dark);
       color: var(--color-text-light);
+      text-decoration: underline;
+      text-underline-offset: 0.46em;
     }
   }
 </style>

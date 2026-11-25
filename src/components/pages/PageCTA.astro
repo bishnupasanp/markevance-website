@@ -6,8 +6,8 @@ interface Props {
   copy?: string;
 }
 const {
-  title = 'Start with the growth bottleneck.',
-  copy = 'Explore what a focused conversation about your customers, acquisition process and next commercial objective should cover.',
+  title = 'Where does your pipeline need work?',
+  copy = 'Tell us about the buyers you want to reach and where the conversation slows down.',
 } = Astro.props;
 ---
 
@@ -19,14 +19,12 @@ const {
   <Container>
     <div class="page-split">
       <div>
-        <p class="eyebrow">THE NEXT CONVERSATION</p>
+        <p class="eyebrow">Work with us</p>
         <h2 id="page-cta-title">{title}</h2>
       </div>
       <div class="page-copy">
         <p>{copy}</p>
-        <LinkButton href="/book-consultation/">
-          Book a Growth Consultation
-        </LinkButton>
+        <LinkButton href="/book-consultation/">Book a consultation</LinkButton>
       </div>
     </div>
   </Container>

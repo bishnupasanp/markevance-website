@@ -5,7 +5,10 @@ import type { ServiceDefinition } from '../types/public-pages.ts';
 export const services: readonly ServiceDefinition[] = [
   {
     path: '/services/b2b-lead-generation/',
+    goal: 'demand',
     name: 'B2B Lead Generation',
+    summary:
+      'Find businesses that fit your offer and give your sales team a clear reason to reach out.',
     title: 'B2B Lead Generation in Nepal',
     headline: 'Build a pipeline your sales team can work.',
     description:
@@ -77,7 +80,10 @@ export const services: readonly ServiceDefinition[] = [
   },
   {
     path: '/services/paid-acquisition/',
+    goal: 'demand',
     name: 'Paid Acquisition',
+    summary:
+      'Connect each campaign to a relevant landing page and see which ads bring enquiries your team can use.',
     title: 'Paid Acquisition & Advertising in Nepal',
     headline: 'Connect paid attention to qualified demand.',
     description:
@@ -143,7 +149,10 @@ export const services: readonly ServiceDefinition[] = [
   },
   {
     path: '/services/seo-aeo-geo/',
+    goal: 'demand',
     name: 'SEO + AEO + GEO',
+    summary:
+      'Help buyers discover your expertise through search results and AI-assisted answers.',
     title: 'SEO, AEO & GEO Services in Nepal',
     headline: 'Make your expertise easier to find and understand.',
     description:
@@ -212,7 +221,10 @@ export const services: readonly ServiceDefinition[] = [
   },
   {
     path: '/services/fractional-sdr/',
+    goal: 'follow-up',
     name: 'Fractional SDR',
+    summary:
+      'Add prospect research, outreach and meeting qualification to your sales team.',
     title: 'Fractional SDR & Sales Development in Nepal',
     headline: 'Give promising conversations a clear next step.',
     description:
@@ -281,7 +293,10 @@ export const services: readonly ServiceDefinition[] = [
   },
   {
     path: '/services/crm-automation/',
+    goal: 'follow-up',
     name: 'CRM & Automation',
+    summary:
+      'Give each enquiry an owner, a next action and a follow-up date in your CRM.',
     title: 'CRM & Marketing Automation Support in Nepal',
     headline: 'Make the next action visible.',
     description:
