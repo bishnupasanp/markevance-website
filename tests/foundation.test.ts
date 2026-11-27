@@ -14,6 +14,7 @@ import { routes } from '../src/data/routes.ts';
 import { mainNavigation, footerNavigation } from '../src/data/navigation.ts';
 import type { AnalyticsEvent } from '../src/types/analytics.ts';
 import type { ConsultationLead } from '../src/types/forms.ts';
+import { askAiLinks, askAiQuestion } from '../src/data/site.ts';
 
 test('canonical normalization uses one origin and trailing-slash policy', () => {
   assert.equal(
@@ -335,4 +336,34 @@ test('semantic brand tokens meet contrast thresholds in their actual surface pai
       `${foreground}/${background}: ${ratio.toFixed(2)} < ${minimum}`,
     );
   }
+});
+
+test('ask-an-AI links open only known assistants with the fixed question', () => {
+  const links = askAiLinks();
+  assert.deepEqual(
+    links.map((link) => new URL(link.href).hostname),
+    [
+      'chatgpt.com',
+      'gemini.google.com',
+      'www.google.com',
+      'www.perplexity.ai',
+      'claude.ai',
+      'copilot.microsoft.com',
+      'grok.com',
+    ],
+  );
+  for (const link of links) {
+    const url = new URL(link.href);
+    assert.equal(url.protocol, 'https:');
+    if (link.copiesQuestion) {
+      assert.equal(url.search, '', `${link.label} carries no query`);
+      continue;
+    }
+    assert.equal(url.searchParams.get('q'), askAiQuestion, link.label);
+    for (const key of url.searchParams.keys())
+      assert.ok(['q', 'udm'].includes(key), `${link.label}: ${key}`);
+  }
+  assert.equal(links.filter((link) => link.copiesQuestion).length, 1);
+  assert.match(askAiQuestion, /Markevance/);
+  assert.doesNotMatch(askAiQuestion, /MarkeVance/);
 });

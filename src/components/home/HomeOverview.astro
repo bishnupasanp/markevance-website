@@ -18,6 +18,7 @@ const stageLabel: Record<string, string> = {
   '/services/fractional-sdr/': 'Qualify',
   '/services/crm-automation/': 'Follow-up',
 };
+import AskAi from '../ui/AskAi.astro';
 ---
 
 <section class="band band-light growth-gap" aria-labelledby="gap-title">
@@ -218,5 +219,6 @@ const stageLabel: Record<string, string> = {
         </a>
       </div>
     </div>
+    <AskAi tone="light" />
   </Container>
 </section>

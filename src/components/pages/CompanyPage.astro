@@ -35,6 +35,7 @@ const operatingWork = [
   },
 ];
 import { founder } from '../../data/site.ts';
+import AskAi from '../ui/AskAi.astro';
 ---
 
 {kind === 'process' ? (
@@ -130,6 +131,7 @@ import { founder } from '../../data/site.ts';
             <p>{founder.bio}</p>
           </div>
         </div>
+        <AskAi tone="dark" />
       </Container>
     </section>
     <section
