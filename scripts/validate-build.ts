@@ -8,7 +8,7 @@ import {
 } from './build-security.ts';
 import { routes } from '../src/data/routes.ts';
 import { canonicalURL } from '../src/lib/seo.ts';
-import { hasIndexablePages } from '../src/lib/sitemap.ts';
+import { hasIndexablePages, insightArticlePath } from '../src/lib/sitemap.ts';
 import { resolveFormspreeEndpoint } from '../src/lib/formspree.ts';
 
 const dist = join(process.cwd(), 'dist');
@@ -80,23 +80,27 @@ for (const route of routes) {
   );
   const forms = [...html.matchAll(/<form\b[^>]*>/g)];
   for (const [form] of forms) {
-    assert.equal(
-      route.path,
-      route.path === '/client-portal/'
-        ? '/client-portal/'
-        : '/book-consultation/',
-      'Only consultation and client sign-in have forms.',
+    assert.ok(
+      [
+        '/client-portal/',
+        '/client-portal/admin/',
+        '/book-consultation/',
+      ].includes(route.path),
+      'Unexpected form route.',
     );
     const action = form.match(/\baction="([^"]+)"/)?.[1];
     assert.ok(
-      route.path === '/client-portal/'
-        ? action === '/client-portal/'
+      route.path.startsWith('/client-portal/')
+        ? action === route.path
         : resolveFormspreeEndpoint(action),
       'Unapproved form destination.',
     );
     assert.match(form, /method="POST"/i);
   }
-  if (route.path !== '/book-consultation/' && route.path !== '/client-portal/')
+  if (
+    route.path !== '/book-consultation/' &&
+    !['/client-portal/', '/client-portal/admin/'].includes(route.path)
+  )
     assert.ok(
       !/type="submit"/i.test(html),
       'Unexpected enabled submission control.',
@@ -154,13 +158,42 @@ if (hasIndexablePages) {
   const sitemapURLs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (match) => match[1],
   );
+  // Published insight articles are indexable pages outside the registry.
+  const articlePaths: string[] = [];
+  for (const entry of await readdir(join(dist, 'insights'), {
+    withFileTypes: true,
+  })) {
+    if (!entry.isDirectory()) continue;
+    const path = `/insights/${entry.name}/`;
+    assert.ok(insightArticlePath.test(path), `${path}: unexpected slug`);
+    const html = await readFile(
+      join(dist, 'insights', entry.name, 'index.html'),
+      'utf8',
+    );
+    assert.equal(
+      html.match(/<h1(?:\s|>)/g)?.length,
+      1,
+      `${path}: expected one h1`,
+    );
+    assert.ok(
+      html.includes(`rel="canonical" href="${canonicalURL(path)}"`),
+      `${path}: canonical missing`,
+    );
+    assert.ok(
+      html.includes('content="index, follow"'),
+      `${path}: published articles must be indexable`,
+    );
+    articlePaths.push(path);
+  }
   assert.deepEqual(
     sitemapURLs.slice().sort(),
-    routes
-      .filter((route) => route.indexable)
-      .map((route) => canonicalURL(route.path))
+    [
+      ...routes.filter((route) => route.indexable).map((route) => route.path),
+      ...articlePaths,
+    ]
+      .map((path) => canonicalURL(path))
       .sort(),
-    'Sitemap must contain exactly the launch-ready canonical routes.',
+    'Sitemap must contain exactly the launch-ready canonical routes and published articles.',
   );
   assert.ok(
     (await readFile(join(dist, 'sitemap-index.xml'), 'utf8')).includes(

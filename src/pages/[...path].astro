@@ -2,7 +2,6 @@
 import type { GetStaticPaths } from 'astro';
 import PageLayout from '../layouts/PageLayout.astro';
 import LinkButton from '../components/ui/LinkButton.astro';
-import Container from '../components/ui/Container.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import ServicePage from '../components/pages/ServicePage.astro';
 import IndustryPage from '../components/pages/IndustryPage.astro';
@@ -50,9 +49,9 @@ if (!content) throw new Error(`Missing V1 page content: ${route.path}`);
 const heading =
   service?.headline ?? industry?.headline ?? page?.headline ?? legal?.title;
 const eyebrow = service
-  ? 'CONNECTED CAPABILITY'
+  ? service.name
   : industry
-    ? 'PRIMARY INDUSTRY'
+    ? industry.name
     : legal
       ? 'WEBSITE INFORMATION'
       : page?.eyebrow;
@@ -65,6 +64,14 @@ const eyebrow = service
   intro={content.intro}
   description={content.description}
   path={route.path}
+  image={
+    industry?.image ??
+    (route.path === '/services/'
+      ? '/images/planning-board.webp'
+      : route.path === '/about/'
+        ? '/images/kathmandu-valley.webp'
+        : undefined)
+  }
   breadcrumbs={breadcrumbs}
   noindex={!route.indexable}
   fullWidth
@@ -80,9 +87,40 @@ const eyebrow = service
       <LinkButton href="/book-consultation/">
         Book a Growth Consultation
       </LinkButton>
-      <LinkButton href="/how-we-work/" variant="secondary">
-        See how we work
-      </LinkButton>
+      <a
+        class="mast-link"
+        href={service ? '#service-work' : '#industry-journey'}
+      >
+        {service ? 'Explore the work' : 'Explore the buyer journey'}
+      </a>
+    </div>
+  )}
+  {route.path === '/services/' && (
+    <div slot="hero" class="foundation-links">
+      <LinkButton href="#capability-directory">Find a service</LinkButton>
+      <a class="mast-link" href="#engagement-directory">
+        Compare engagements
+      </a>
+    </div>
+  )}
+  {route.path === '/about/' && (
+    <div slot="hero" class="foundation-links">
+      <LinkButton href="/how-we-work/">See how we work</LinkButton>
+    </div>
+  )}
+  {route.path === '/how-we-work/' && (
+    <nav slot="hero" class="process-shortcuts" aria-label="Explore the process">
+      <a href="#growth-system">Growth stages</a>
+      <a href="#commercial-journey">Sales pipeline</a>
+      <a href="#operating-work">Working together</a>
+    </nav>
+  )}
+  {route.path === '/thank-you/' && (
+    <div slot="hero" class="foundation-links">
+      <LinkButton href="/book-consultation/">Open consultation form</LinkButton>
+      <a class="mast-link" href="/contact/">
+        Contact Markevance
+      </a>
     </div>
   )}
   {service ? (
@@ -105,23 +143,5 @@ const eyebrow = service
     <LibraryPage kind="insights" />
   ) : route.path === '/case-studies/' ? (
     <LibraryPage kind="case-studies" />
-  ) : (
-    <section class="page-band page-band-light">
-      <Container>
-        <h2>Requests are unavailable</h2>
-        <p class="section-context">
-          No enquiry has been sent and no booking is confirmed. You can read
-          about the consultation or return to the homepage.
-        </p>
-        <div class="foundation-links">
-          <LinkButton href="/book-consultation/">
-            Consultation information
-          </LinkButton>
-          <LinkButton href="/" variant="secondary">
-            Return home
-          </LinkButton>
-        </div>
-      </Container>
-    </section>
-  )}
+  ) : null}
 </PageLayout>

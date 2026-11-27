@@ -81,7 +81,10 @@ test('JSON-LD cannot terminate its script element and omits unknown entity field
   });
   const organization = JSON.stringify(organizationSchema());
   assert.ok(!organization.includes('address'));
-  assert.ok(!organization.includes('telephone'));
+  // Telephone and email are owner-verified (handoff, 26 Nov 2026).
+  assert.ok(organization.includes('"telephone":"+977-9815515225"'));
+  assert.ok(!organization.includes('foundingDate'));
+  assert.ok(!organization.includes('sameAs'));
 });
 
 test('only ready canonical routes enter the sitemap; unavailable and review pages stay excluded', () => {
@@ -91,7 +94,6 @@ test('only ready canonical routes enter the sitemap; unavailable and review page
   for (const path of [
     '/book-consultation/',
     '/contact/',
-    '/insights/',
     '/case-studies/',
     '/privacy-policy/',
     '/terms/',
@@ -105,14 +107,21 @@ test('only ready canonical routes enter the sitemap; unavailable and review page
     '/industries/education/',
     '/how-we-work/',
     '/about/',
+    '/insights/',
   ])
     assert.equal(isIndexableURL(canonicalURL(path)), true, path);
   assert.equal(isIndexableURL('https://markevance.com/?campaign=test'), false);
   assert.equal(isIndexableURL('https://markevance.com/#growth-system'), false);
+  // Article pages exist in dist/ only when published; drafts are never built,
+  // and validate:build fails if a draft route appears.
   assert.equal(
     isIndexableURL(
-      'https://markevance.com/insights/the-mechanics-of-b2b-lead-generation-in-nepal/',
+      'https://markevance.com/insights/student-enquiry-to-admission-funnel/',
     ),
+    true,
+  );
+  assert.equal(
+    isIndexableURL('https://markevance.com/insights/nested/path/'),
     false,
   );
   assert.equal(

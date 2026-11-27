@@ -2,8 +2,8 @@ import { sampleSnapshot, sampleWorkspace } from '../../data/portal-demo.ts';
 import {
   loadClientWorkspace,
   portalClient,
-  portalPasswordSetupKey,
-  portalSessionKey,
+  isPortalAdmin,
+  signOutPortal,
 } from '../../lib/portal/client.ts';
 import {
   csvCell,
@@ -24,32 +24,33 @@ const daySlider = document.querySelector<HTMLInputElement>('#chart-day')!;
 const sectionCopy: Record<PortalSection, [string, string, string]> = {
   overview: [
     'Overview',
-    'Your website, in focus.',
-    'A shared view of performance, progress and what comes next.',
+    'Workspace overview',
+    'Your next priority and the latest website figures.',
   ],
   performance: [
+    'Performance',
     'Website performance',
-    'Understand the momentum.',
-    'Explore your visits, acquisition channels and enquiries.',
+    'Compare visits, acquisition channels and enquiries across reporting periods.',
   ],
   work: [
-    'Work & progress',
-    'See the work behind the growth.',
-    'Follow the priorities, the progress and the next handoff.',
+    'Work plan',
+    'Project work plan',
+    'See what’s in progress, what’s coming up and what your team has completed.',
   ],
   reports: [
     'Reports',
-    'A clearer conversation about results.',
-    'Take your reporting period into the next business review.',
+    'Performance reports',
+    'Review your results beside the previous period and export available daily visits.',
   ],
   workspace: [
     'Workspace',
-    'Everything in its right place.',
-    'Your business, reporting sources and account access.',
+    'Workspace details',
+    'View your business details, account access and reporting connections.',
   ],
 };
 let workspace: PortalWorkspace | null = null;
 let snapshot: PortalSnapshot | null = null;
+let tasks: PortalSnapshot['tasks'] = [];
 let loadVersion = 0;
 
 function write(selector: string, value: string) {
@@ -83,10 +84,8 @@ function formatDate(value: string) {
     timeZone: 'UTC',
   }).format(new Date(`${value}T00:00:00Z`));
 }
-function formatNumber(value: number) {
-  return new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(
-    value,
-  );
+function formatNumber(value: number, maximumFractionDigits = 1) {
+  return new Intl.NumberFormat('en', { maximumFractionDigits }).format(value);
 }
 function changeLabel(value: number | null) {
   return value === null
@@ -94,43 +93,43 @@ function changeLabel(value: number | null) {
     : `${value >= 0 ? '+' : ''}${value.toFixed(1)}% vs previous period`;
 }
 
+let activeSection: PortalSection = 'overview';
 function setSection(section: PortalSection) {
+  activeSection = section;
+  document.querySelector<HTMLElement>('[data-period-controls]')!.hidden =
+    section === 'work' || section === 'workspace';
   const [label, title, intro] = sectionCopy[section];
   write('[data-section-breadcrumb]', label);
   write('[data-section-title]', title);
   write('[data-section-intro]', intro);
   document
-    .querySelectorAll<HTMLButtonElement>('[data-section]')
+    .querySelectorAll<HTMLAnchorElement>('[data-section]')
     .forEach((button) => {
       if (button.dataset.section === section)
         button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
   document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
-    panel.hidden = !panel.dataset.panel?.split(' ').includes(section);
+    panel.hidden =
+      !panel.dataset.panel?.split(' ').includes(section) ||
+      (panel.hasAttribute('data-needs-report') && !snapshot) ||
+      (panel.hasAttribute('data-needs-traffic') &&
+        (!snapshot || snapshot.trafficAvailable === false)) ||
+      (panel.hasAttribute('data-awaiting-report') && Boolean(snapshot));
   });
-  history.replaceState(
-    null,
-    '',
-    `${location.pathname}${location.search}#${section}`,
-  );
 }
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  '[data-section]',
-)) {
-  button.addEventListener('click', () =>
-    setSection(button.dataset.section as PortalSection),
-  );
+function readSection() {
+  const hash = location.hash.slice(1);
+  if (!hash) return 'overview';
+  return Object.hasOwn(sectionCopy, hash) ? (hash as PortalSection) : null;
 }
-document
-  .querySelector('[data-go-work]')
-  ?.addEventListener('click', () => setSection('work'));
-const initialSection = location.hash.slice(1);
-setSection(
-  Object.hasOwn(sectionCopy, initialSection)
-    ? (initialSection as PortalSection)
-    : 'overview',
-);
+setSection(readSection() ?? 'overview');
+window.addEventListener('hashchange', () => {
+  const section = readSection();
+  if (!section || section === activeSection) return;
+  setSection(section);
+  main.focus();
+});
 
 function renderMetrics(data: PortalSnapshot) {
   const container = document.querySelector('[data-metrics]')!;
@@ -139,7 +138,11 @@ function renderMetrics(data: PortalSnapshot) {
   report.replaceChildren();
   for (const metric of data.metrics) {
     const card = element('article', 'portal-metric');
-    const value = `${formatNumber(metric.value)}${metric.unit === 'percent' ? '%' : ''}`;
+    const formatValue = (amount: number) =>
+      metric.unit === 'percent'
+        ? `${formatNumber(amount, 2)}%`
+        : formatNumber(amount);
+    const value = formatValue(metric.value);
     const change =
       metric.unit === 'percent'
         ? `${metric.value - metric.previous >= 0 ? '+' : ''}${(metric.value - metric.previous).toFixed(2)} percentage points`
@@ -150,10 +153,13 @@ function renderMetrics(data: PortalSnapshot) {
       element('span', 'portal-metric-change', change),
     );
     container.append(card);
-    const reportRow = element('p');
+    const reportRow = element('tr');
+    const label = element('th', '', metric.label);
+    label.scope = 'row';
     reportRow.append(
-      element('span', '', metric.label),
-      element('strong', '', value),
+      label,
+      element('td', '', value),
+      element('td', '', formatValue(metric.previous)),
     );
     report.append(reportRow);
   }
@@ -230,7 +236,30 @@ function renderChart(data: PortalSnapshot) {
     label.textContent = formatDate(data.daily[index]!.date);
     graph.append(label);
   }
+  const marker = svgElement('g', { 'aria-hidden': 'true' });
+  const guide = svgElement('line', {
+    class: 'chart-guide',
+    y1: '16',
+    y2: String(height - 34),
+  });
+  const dot = svgElement('circle', { class: 'chart-selected', r: '4' });
+  marker.append(guide, dot);
+  graph.append(marker);
   document.querySelector('[data-chart]')!.replaceChildren(graph);
+  const inspectDay = () => {
+    const index = Number(daySlider.value);
+    const day = data.daily[index];
+    if (!day) return;
+    const position = String(x(index));
+    guide.setAttribute('x1', position);
+    guide.setAttribute('x2', position);
+    dot.setAttribute('cx', position);
+    dot.setAttribute('cy', String(y(day.visits)));
+    const description = `${formatDate(day.date)} · ${formatNumber(day.visits)} visits · ${formatNumber(day.previous)} previously`;
+    daySlider.setAttribute('aria-valuetext', description);
+    write('[data-day-value]', description);
+  };
+  daySlider.oninput = inspectDay;
   const total = data.daily.reduce((sum, day) => sum + day.visits, 0);
   const previousTotal = data.daily.reduce((sum, day) => sum + day.previous, 0);
   write('[data-visit-total]', formatNumber(total));
@@ -240,17 +269,8 @@ function renderChart(data: PortalSnapshot) {
   );
   daySlider.max = String(data.daily.length - 1);
   daySlider.value = daySlider.max;
-  updateDay();
+  inspectDay();
 }
-function updateDay() {
-  const day = snapshot?.daily[Number(daySlider.value)];
-  if (day)
-    write(
-      '[data-day-value]',
-      `${formatDate(day.date)} · ${formatNumber(day.visits)} visits · ${formatNumber(day.previous)} previously`,
-    );
-}
-daySlider.addEventListener('input', updateDay);
 
 function renderChannels(data: PortalSnapshot) {
   const total = data.channels.reduce((sum, channel) => sum + channel.visits, 0);
@@ -285,7 +305,14 @@ function renderChannels(data: PortalSnapshot) {
     dot.style.backgroundColor = channel.color;
     const name = element('span');
     name.append(dot, document.createTextNode(channel.name));
-    row.append(name, element('strong', '', `${percentage.toFixed(0)}%`));
+    row.append(
+      name,
+      element(
+        'strong',
+        '',
+        `${formatNumber(channel.visits)} · ${percentage.toFixed(0)}%`,
+      ),
+    );
     list.append(row);
   }
   const center = svgElement('text', {
@@ -306,68 +333,51 @@ function renderChannels(data: PortalSnapshot) {
   document.querySelector('[data-donut]')!.replaceChildren(graph);
 }
 function renderTasks() {
-  if (!snapshot) return;
   const list = document.querySelector('[data-tasks]')!;
-  const summary = document.querySelector('[data-work-summary]')!;
-  summary.replaceChildren();
   const labels = {
     active: 'In progress',
-    complete: 'Completed',
     planned: 'Up next',
-  };
-  for (const status of ['active', 'complete', 'planned'] as const) {
-    const count = snapshot.tasks.filter(
-      (task) => task.status === status,
-    ).length;
-    const item = element('span', `work-summary-${status}`);
-    item.append(
-      element('strong', '', String(count)),
-      document.createTextNode(` ${labels[status]}`),
-    );
-    summary.append(item);
-  }
+    complete: 'Completed',
+  } as const;
   list.replaceChildren();
-  const tasks = snapshot.tasks.filter(
-    (task) => taskFilter.value === 'all' || task.status === taskFilter.value,
-  );
-  for (const task of tasks) {
-    const row = element('article', 'portal-task-row');
-    const marker = element(
-      'span',
-      `task-marker task-marker-${task.status}`,
-      task.status === 'complete' ? '✓' : task.status === 'active' ? '◔' : '○',
-    );
-    marker.setAttribute('aria-hidden', 'true');
-    const copy = element('div', 'task-copy');
-    copy.append(
-      element('h3', '', task.title),
-      element('span', '', task.category),
-    );
-    row.append(
-      marker,
-      copy,
-      element(
-        'span',
-        `portal-task-status task-status-${task.status}`,
-        labels[task.status],
-      ),
-      element('time', 'task-date', formatDate(task.dueDate)),
-    );
-    row.querySelector('time')!.dateTime = task.dueDate;
-    list.append(row);
+  for (const state of ['active', 'planned', 'complete'] as const) {
+    if (taskFilter.value !== 'all' && taskFilter.value !== state) continue;
+    const group = tasks
+      .filter((task) => task.status === state)
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const lane = element('section', 'work-lane');
+    lane.dataset.state = state;
+    const heading = element('h3', 'lane-heading', labels[state]);
+    heading.append(element('span', 'lane-count', String(group.length)));
+    lane.append(heading);
+    const items = element('ul', 'work-items');
+    for (const task of group) {
+      const item = element('li', 'work-item');
+      const due = element(
+        'time',
+        'work-due',
+        `Due ${formatDate(task.dueDate)}`,
+      );
+      due.dateTime = task.dueDate;
+      item.append(
+        element('span', 'work-category', task.category),
+        element('h4', '', task.title),
+        due,
+      );
+      items.append(item);
+    }
+    if (group.length) lane.append(items);
+    else lane.append(element('p', 'lane-empty', 'No items in this stage.'));
+    list.append(lane);
   }
-  if (tasks.length === 0)
-    list.append(
-      element('p', 'portal-muted', 'No work items match this filter.'),
-    );
 }
 taskFilter.addEventListener('change', renderTasks);
 
 function renderWorkspace() {
-  if (!workspace || !snapshot) return;
+  if (!workspace) return;
   const { name, website } = workspace;
   write(
-    '[data-company-name], [data-detail-company], [data-report-company]',
+    '[data-company-name], [data-heading-company], [data-detail-company], [data-report-company]',
     name,
   );
   write('[data-company-domain]', new URL(website).hostname);
@@ -376,15 +386,21 @@ function renderWorkspace() {
     '[data-company-initial], [data-avatar]',
     name.slice(0, 1).toUpperCase(),
   );
-  const dates = `${formatDate(snapshot.periodStart)} – ${formatDate(snapshot.periodEnd)}, ${snapshot.periodEnd.slice(0, 4)}`;
+  const dates = snapshot
+    ? `${formatDate(snapshot.periodStart)} – ${formatDate(snapshot.periodEnd)}, ${snapshot.periodEnd.slice(0, 4)}`
+    : 'Reporting awaiting its first update';
   write('[data-date-label], [data-report-period]', dates);
   write(
     '[data-detail-updated]',
-    `${formatDate(snapshot.updatedAt)}, ${snapshot.updatedAt.slice(0, 4)}`,
+    snapshot
+      ? `${formatDate(snapshot.updatedAt)}, ${snapshot.updatedAt.slice(0, 4)}`
+      : 'Awaiting first report',
   );
   write(
     '[data-updated-label]',
-    `${demo ? 'Illustrative snapshot' : 'Reporting updated'} · ${formatDate(snapshot.updatedAt)}, ${snapshot.updatedAt.slice(0, 4)}`,
+    snapshot
+      ? `${demo ? 'Illustrative snapshot' : 'Reporting updated'} · ${formatDate(snapshot.updatedAt)}, ${snapshot.updatedAt.slice(0, 4)}`
+      : 'Work progress is updated by your Markevance team',
   );
   write(
     '[data-account-type], [data-detail-access]',
@@ -396,24 +412,32 @@ function renderWorkspace() {
   );
   write(
     '[data-active-count]',
-    String(snapshot.tasks.filter((task) => task.status === 'active').length),
+    String(tasks.filter((task) => task.status === 'active').length),
+  );
+  const scheduled = [...tasks].sort((a, b) =>
+    a.dueDate.localeCompare(b.dueDate),
   );
   const nextTask =
-    snapshot.tasks.find((task) => task.status === 'active') ??
-    snapshot.tasks.find((task) => task.status === 'planned');
+    scheduled.find((task) => task.status === 'active') ??
+    scheduled.find((task) => task.status === 'planned');
   write(
-    '[data-next-title]',
-    nextTask?.title ?? 'A clear view of your next priorities.',
+    '[data-next-status]',
+    nextTask?.status === 'active'
+      ? 'In progress'
+      : nextTask
+        ? 'Up next'
+        : 'Work plan',
   );
+  write('[data-next-title]', nextTask?.title ?? 'No upcoming work items');
   write(
     '[data-next-copy]',
     nextTask
-      ? `${nextTask.category} · Review the work plan for the latest published status and next steps.`
-      : 'Your team’s next work items will appear when they are published.',
+      ? `${nextTask.category} · Due ${formatDate(nextTask.dueDate)}, ${nextTask.dueDate.slice(0, 4)}`
+      : 'New priorities will appear here when your team publishes them.',
   );
   const table = document.querySelector('[data-daily-rows]')!;
   table.replaceChildren();
-  for (const day of snapshot.daily.slice().reverse()) {
+  for (const day of (snapshot?.daily ?? []).slice().reverse()) {
     const row = element('tr');
     const change = percentageChange(day.visits, day.previous);
     for (const cell of [
@@ -440,16 +464,50 @@ async function load() {
       ? {
           workspace: sampleWorkspace,
           snapshot: sampleSnapshot(Number(period.value)),
+          tasks: sampleSnapshot(Number(period.value)).tasks,
+          connections: [],
         }
       : await loadClientWorkspace(Number(period.value));
     if (version !== loadVersion) return;
     workspace = result.workspace;
     snapshot = result.snapshot;
-    renderMetrics(snapshot);
-    renderChart(snapshot);
-    renderChannels(snapshot);
+    tasks = result.tasks;
+    if (snapshot) renderMetrics(snapshot);
+    if (snapshot && snapshot.trafficAvailable !== false) {
+      renderChart(snapshot);
+      renderChannels(snapshot);
+    }
     renderTasks();
     renderWorkspace();
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-export]')
+      .forEach((button) => {
+        button.disabled = !snapshot || snapshot.trafficAvailable === false;
+      });
+    write(
+      '[data-report-description]',
+      snapshot?.trafficAvailable === false
+        ? 'Search reporting is available. Website visit exports will be available after Analytics is connected.'
+        : 'Export the selected reporting period with daily visits and the previous-period comparison.',
+    );
+    for (const provider of ['ga4', 'search_console']) {
+      const connection = result.connections.find(
+        (source) => source.provider === provider,
+      );
+      const labels: Record<string, string> = {
+        pending: 'Awaiting verification',
+        syncing: 'Sync in progress',
+        connected: 'Connected',
+        error: 'Sync needs attention',
+      };
+      write(
+        `[data-source="${provider}"]`,
+        connection
+          ? (labels[connection.status] ?? 'Awaiting connection')
+          : 'Awaiting connection',
+      );
+    }
+    setSection(activeSection);
     content.hidden = false;
     status.hidden = true;
     period.disabled = false;
@@ -481,21 +539,8 @@ document
     content.hidden = true;
     snapshot = null;
     workspace = null;
-    try {
-      if (!demo && portalClient)
-        await portalClient.auth.signOut({ scope: 'local' });
-    } finally {
-      if (!demo) {
-        for (const key of [
-          portalSessionKey,
-          portalPasswordSetupKey,
-          `${portalSessionKey}-user`,
-          `${portalSessionKey}-code-verifier`,
-        ])
-          sessionStorage.removeItem(key);
-      }
-      location.replace('/client-portal/');
-    }
+    if (demo) location.replace('/client-portal/');
+    else await signOutPortal();
   });
 portalClient?.auth.onAuthStateChange((event) => {
   if (!demo && event === 'SIGNED_OUT') {
@@ -513,7 +558,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   '[data-export]',
 )) {
   button.addEventListener('click', () => {
-    if (!workspace || !snapshot) return;
+    if (!workspace || !snapshot || snapshot.trafficAvailable === false) return;
     const rows = [
       ['Markevance website report', demo ? 'SAMPLE DATA' : 'Client reporting'],
       ['Business', workspace.name],
@@ -535,3 +580,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   });
 }
 void load();
+if (!demo)
+  void isPortalAdmin().then((admin) => {
+    document.querySelector<HTMLElement>('[data-admin-link]')!.hidden = !admin;
+  });

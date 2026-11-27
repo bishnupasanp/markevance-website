@@ -12,6 +12,7 @@ export interface PortalSnapshot {
   periodStart: string;
   periodEnd: string;
   updatedAt: string;
+  trafficAvailable?: boolean;
   metrics: PortalMetric[];
   daily: { date: string; visits: number; previous: number }[];
   channels: { name: string; visits: number; color: string }[];
@@ -122,8 +123,9 @@ export function parseSnapshot(value: unknown): PortalSnapshot {
     visits: number(item.visits),
     previous: number(item.previous),
   }));
+  const trafficAvailable = input.trafficAvailable !== false;
   if (
-    daily.length !== periodDays ||
+    daily.length !== (trafficAvailable ? periodDays : 0) ||
     daily.some(
       (item, index) => index > 0 && item.date <= daily[index - 1]!.date,
     )
@@ -136,13 +138,17 @@ export function parseSnapshot(value: unknown): PortalSnapshot {
     periodDays
   )
     throw new Error('Reporting period contains missing dates.');
-  if (daily[0]?.date !== periodStart || daily.at(-1)?.date !== periodEnd)
+  if (
+    trafficAvailable &&
+    (daily[0]?.date !== periodStart || daily.at(-1)?.date !== periodEnd)
+  )
     throw new Error('Reporting dates do not match.');
   return {
     periodDays,
     periodStart,
     periodEnd,
     updatedAt: date(input.updatedAt),
+    trafficAvailable,
     daily,
     metrics: rows(input.metrics, 8).map((item) => {
       if (item.unit !== 'number' && item.unit !== 'percent')

@@ -4,28 +4,51 @@ import ProcessFlow from './ProcessFlow.astro';
 import RelatedLinks from './RelatedLinks.astro';
 import PageCTA from './PageCTA.astro';
 import ServiceExplainer from '../motion/ServiceExplainer.astro';
+import ServiceFAQ from './ServiceFAQ.astro';
+import {
+  serviceAnswers,
+  serviceQuestions,
+  serviceScopeRows,
+} from '../../data/service-faqs.ts';
 import type { ServiceDefinition } from '../../types/public-pages.ts';
 interface Props {
   service: ServiceDefinition;
 }
 const { service } = Astro.props;
+const [definition, ...faqs] = serviceQuestions[service.path] ?? [];
+const answers = serviceAnswers[service.path];
+const scopeRows = serviceScopeRows[service.path] ?? [];
 ---
 
+<nav class="service-contents" aria-label="On this service page">
+  <Container class="service-contents-inner">
+    <span>On this page</span>
+    <a href="#service-audience">Who it’s for</a>
+    <a href="#service-work">Scope of work</a>
+    <a href="#service-process">Process</a>
+    <a href="#service-outcomes">Outcomes</a>
+    <a href="#service-scope">Who does what</a>
+    {faqs.length > 0 && <a href="#service-faq">FAQ</a>}
+  </Container>
+</nav>
 <section class="page-band page-band-light" aria-labelledby="service-problem">
   <Container>
     <div class="page-split">
       <div>
-        <p class="eyebrow">THE BUSINESS PROBLEM</p>
-        <h2 id="service-problem">{service.problem.title}</h2>
+        <h2 id="service-problem">
+          {definition ? definition.question : service.problem.title}
+        </h2>
       </div>
       <div class="page-copy">
+        {definition && <p class="answer-lead">{definition.answer}</p>}
+        {definition && <h3>{service.problem.title}</h3>}
         {service.problem.paragraphs.map((paragraph) => (
           <p>{paragraph}</p>
         ))}
       </div>
     </div>
     <div class="audience-row">
-      <h3>Who this is for</h3>
+      <h3 id="service-audience">Who this is for</h3>
       <ul>
         {service.audience.map((item) => (
           <li>{item}</li>
@@ -38,13 +61,12 @@ const { service } = Astro.props;
   <Container>
     <div class="page-split">
       <div>
-        <p class="eyebrow">SCOPE OF WORK</p>
-        <h2 id="service-work">What Markevance does.</h2>
+        <h2 id="service-work">What does {service.name} include?</h2>
       </div>
       <div>
-        <p class="section-context">
-          The work is scoped around the bottleneck and the team responsible for
-          the next step.
+        <p class="section-context answer-lead">
+          {answers?.include ??
+            'Each engagement covers the steps below, scoped around your bottleneck.'}
         </p>
       </div>
     </div>
@@ -53,11 +75,11 @@ const { service } = Astro.props;
 </section>
 <section class="page-band" data-theme="dark" aria-labelledby="service-process">
   <Container>
-    <p class="eyebrow">OPERATING SEQUENCE</p>
-    <h2 id="service-process">A process with a defined handoff.</h2>
+    <h2 id="service-process">How does {service.name} work, step by step?</h2>
+    {answers && <p class="answer-lead process-answer">{answers.process}</p>}
     <ProcessFlow
       steps={service.process}
-      caption="Illustrative service process. Sequence and scope are agreed for each engagement."
+      caption={`${service.name}: from start to handoff`}
       qualificationIndex={
         service.path === '/services/b2b-lead-generation/' ||
         service.path === '/services/fractional-sdr/'
@@ -80,10 +102,10 @@ const { service } = Astro.props;
   <Container>
     <div class="page-split">
       <div>
-        <p class="eyebrow">OUTCOMES & ACCOUNTABILITY</p>
-        <h2 id="service-outcomes">Measure what moves the business forward.</h2>
+        <h2 id="service-outcomes">How is {service.name} measured?</h2>
       </div>
       <div class="page-copy">
+        {answers && <p class="answer-lead">{answers.measured}</p>}
         <p>{service.outcomes}</p>
         {service.path === '/services/seo-aeo-geo/' && (
           <p class="source-note">
@@ -105,11 +127,40 @@ const { service } = Astro.props;
         </ul>
       </div>
     </div>
-    <div class="responsibility-note">
-      <h3>Where the scope stops</h3>
-      <p>{service.boundary}</p>
-    </div>
+    {scopeRows.length > 0 && (
+      <div class="scope-compare">
+        <h2 id="service-scope">
+          What does Markevance handle, and what stays with your team?
+        </h2>
+        <p class="answer-lead">{answers?.scope}</p>
+        <div class="scope-table-wrap">
+          <table class="scope-table">
+            <caption class="sr-only">
+              {service.name}: Markevance scope compared with your team’s scope
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Work</th>
+                <th scope="col">Markevance</th>
+                <th scope="col">Your team</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scopeRows.map((row) => (
+                <tr>
+                  <th scope="row">{row.task}</th>
+                  <td>{row.markevance}</td>
+                  <td>{row.client}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="scope-boundary">{service.boundary}</p>
+      </div>
+    )}
     <RelatedLinks links={service.related} />
   </Container>
 </section>
-<PageCTA />
+{faqs.length > 0 && <ServiceFAQ name={service.name} items={faqs} />}
+<PageCTA topic={service.name} />

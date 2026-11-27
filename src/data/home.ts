@@ -494,3 +494,115 @@ export const engagementModels = [
     ],
   },
 ] as const;
+
+// Homepage editorial sections (handoff 26 Nov 2026). Owner-verified facts only.
+export const forwardLine = [
+  {
+    name: 'Demand',
+    copy: 'Search, ads and outreach reach the buyers who fit your offer.',
+    owner: 'markevance',
+    qualified: false,
+  },
+  {
+    name: 'Lead',
+    copy: 'Interest becomes a named enquiry with a known source.',
+    owner: 'markevance',
+    qualified: false,
+  },
+  {
+    name: 'Qualified',
+    copy: 'Fit and need are checked against criteria you agreed.',
+    owner: 'markevance',
+    qualified: true,
+  },
+  {
+    name: 'Meeting',
+    copy: 'A booked conversation, with the context handed over.',
+    owner: 'markevance',
+    qualified: false,
+  },
+  {
+    name: 'Opportunity',
+    copy: 'Your team runs the demo, pricing, negotiation and close.',
+    owner: 'client',
+    qualified: false,
+  },
+] as const;
+
+export const engagementMatrix = {
+  models: [
+    { name: 'Growth Foundation', type: 'One-time project' },
+    { name: 'Lead Generation Engine', type: 'Monthly' },
+    { name: 'B2B Pipeline Engine', type: 'Monthly' },
+  ],
+  rows: [
+    {
+      label: 'Best for',
+      values: [
+        'Businesses about to spend on growth without reliable tracking, a CRM or a clear customer profile.',
+        'Companies with sales capacity that mainly need more qualified inbound enquiries.',
+        'B2B technology and software companies that need inbound demand and outbound prospecting.',
+      ],
+    },
+    {
+      label: 'Core mechanism',
+      values: [
+        'Audit, customer research, analytics and CRM setup, lead-flow mapping and a 90-day roadmap.',
+        'Paid campaigns, landing pages, conversion tracking and monthly reporting on lead quality.',
+        'Inbound campaigns plus Fractional SDR research, outreach, qualification and meeting booking.',
+      ],
+    },
+    {
+      label: 'Handoff',
+      values: [
+        'You keep the roadmap, the tracking and every account we set up.',
+        'Qualified enquiries reach your team with their source and context.',
+        'We book the meeting and brief your team. You run the demo, pricing and close.',
+      ],
+    },
+  ],
+} as const;
+
+export const operatingStandards = [
+  {
+    title: 'You own every account.',
+    copy: 'Ad accounts, CRM and data belong to your business, not to us.',
+  },
+  {
+    title: 'Ad spend stays separate.',
+    copy: 'Advertising budgets are kept apart from agency fees, so you always see what media costs.',
+  },
+  {
+    title: 'A clear SDR handoff.',
+    copy: 'We research, reach out, qualify and book. Technical demos, pricing and closing stay with your team.',
+  },
+  {
+    title: 'Definitions before launch.',
+    copy: 'We agree what counts as a qualified lead, and how it is reported, before anything goes live.',
+  },
+  {
+    title: 'Scope built on evidence.',
+    copy: 'No retainers priced on post counts or boosted reach. Work is scoped to the bottleneck.',
+  },
+  {
+    title: 'Honest expectations.',
+    copy: 'We do not guarantee rankings, AI citations, leads or revenue. We report what is happening and why.',
+  },
+] as const;
+
+export const sectorFunnels: Record<string, readonly string[]> = {
+  '/industries/technology-software/': [
+    'Product search',
+    'Demo request',
+    'Qualified',
+    'Demo',
+    'Decision',
+  ],
+  '/industries/education/': [
+    'Programme search',
+    'Enquiry',
+    'Counselling',
+    'Application',
+    'Admission',
+  ],
+};

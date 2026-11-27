@@ -1,32 +1,30 @@
 ---
 import Container from '../ui/Container.astro';
-import LinkButton from '../ui/LinkButton.astro';
-import Icon from '../ui/Icon.astro';
-import { homeCopy as copy } from '../../data/home.ts';
+import { whatsapp, whatsappLink } from '../../data/site.ts';
 ---
 
 <section
-  class="home-section final-cta"
-  data-theme="dark"
+  class="band band-dark studio-contact"
   aria-labelledby="consultation-title"
 >
-  <Container>
-    <p class="eyebrow">{copy.final.eyebrow}</p>
-    <div class="final-cta-layout" data-overview-reveal>
-      <h2 id="consultation-title">{copy.final.title}</h2>
-      <div>
-        <p>{copy.final.copy}</p>
-        <div class="home-actions">
-          <LinkButton href="/book-consultation/">
-            {copy.final.primary}
-            <Icon />
-          </LinkButton>
-          <a class="home-text-link" href="/contact/">
-            {copy.final.secondary}
-            <Icon name="arrow-up-right" />
-          </a>
-        </div>
-      </div>
+  <Container class="contact-spread">
+    <h2 id="consultation-title">Tell us where your pipeline stalls.</h2>
+    <div class="contact-next">
+      <p>
+        Bring us the stage that is costing you deals. We will tell you plainly
+        whether we can help, and where we would start.
+      </p>
+      <a class="studio-action" href="/book-consultation/">
+        Book a Growth Consultation
+      </a>
+      <p class="contact-direct">
+        Or reach us directly:{' '}
+        <a href={whatsappLink()} target="_blank" rel="noreferrer">
+          WhatsApp {whatsapp.display}
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:growwith@markevance.com">growwith@markevance.com</a>
+      </p>
     </div>
   </Container>
 </section>

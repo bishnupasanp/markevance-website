@@ -134,6 +134,11 @@ export function initConsultationForms(): void {
           String(data.get(name) ?? '').trim();
         const optional = (name: string): string | undefined =>
           text(name) || undefined;
+        // Validated request handed to Formspree verification (not confirmed receipt).
+        analytics.track({
+          name: 'consultation_form_submitted',
+          placement: 'form',
+        });
         pending = true;
         button.disabled = true;
         button.textContent = 'Continuing to verification…';
@@ -151,6 +156,7 @@ export function initConsultationForms(): void {
             phone: optional('phone'),
             employeeCount: optional('employeeCount'),
             growthChallenge: text('challenge'),
+            budgetBand: optional('monthlyBudget'),
             acquisitionMethods: text('acquisition')
               ? [text('acquisition')]
               : [],

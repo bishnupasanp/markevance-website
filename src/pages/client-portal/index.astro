@@ -22,35 +22,16 @@ const configured = Boolean(
         <BrandArtwork />
       </a>
       <div class="login-story-copy">
-        <p class="portal-kicker">YOUR GROWTH, IN VIEW</p>
         <h2>
-          A clearer picture.
-          <br />A shared direction.
+          Your project,
+          <br />
+          <em>in view.</em>
         </h2>
         <p>
-          See how your website is performing, what’s moving forward, and where
-          we go next.
+          See website performance, delivery updates and your team’s next steps
+          in one workspace.
         </p>
-        <div class="login-preview" aria-hidden="true">
-          <span>THE CONNECTED VIEW</span>
-          <div class="login-preview-line">
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-          </div>
-          <div class="login-preview-labels">
-            <b>Performance</b>
-            <b>Progress</b>
-            <b>Next steps</b>
-          </div>
-        </div>
       </div>
-      <p class="login-story-footer">MARKEVANCE · CLIENT WORKSPACE</p>
     </aside>
     <main id="portal-main" class="portal-login-main" tabindex="-1">
       <div class="portal-login-tools">
@@ -60,8 +41,7 @@ const configured = Boolean(
         <ThemeToggle />
       </div>
       <div class="portal-login-card">
-        <p class="portal-kicker">WELCOME BACK</p>
-        <h1 data-login-title>Your workspace awaits.</h1>
+        <h1 data-login-title>Sign in to your workspace</h1>
         <p class="portal-muted" data-login-description>
           Sign in with the email associated with your client account.
         </p>
@@ -147,6 +127,7 @@ const configured = Boolean(
     portalClient,
     portalPasswordSetupKey,
     portalPasswordSetupRequested,
+    isPortalAdmin,
   } from '../../lib/portal/client.ts';
   const form = document.querySelector<HTMLFormElement>('#portal-login-form')!;
   const email = document.querySelector<HTMLInputElement>('#portal-email')!;
@@ -211,7 +192,11 @@ const configured = Boolean(
         return;
       }
       if (savingPassword) sessionStorage.removeItem(portalPasswordSetupKey);
-      location.assign('/client-portal/dashboard/');
+      location.assign(
+        (await isPortalAdmin())
+          ? '/client-portal/admin/'
+          : '/client-portal/dashboard/',
+      );
     } catch {
       status.textContent = savingPassword
         ? 'Your password could not be saved. Use at least 12 characters, or request a new password link.'

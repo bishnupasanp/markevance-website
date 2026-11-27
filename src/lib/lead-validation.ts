@@ -70,9 +70,8 @@ const consultationLeadSchema = z.object({
     .enum([
       'under-50000',
       '50000-100000',
-      '100000-250000',
-      '250000-500000',
-      '500000-plus',
+      '100000-200000',
+      '200000-plus',
       'unsure',
     ])
     .optional(),

@@ -1,0 +1,486 @@
+---
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import BrandArtwork from '../../../components/ui/BrandArtwork.astro';
+import ThemeToggle from '../../../components/ui/ThemeToggle.astro';
+import '../../../styles/portal-admin.css';
+const sections = [
+  ['clients', 'Clients', '⊞'],
+  ['work', 'Work & progress', '✓'],
+  ['connections', 'Reporting connections', '↗'],
+  ['reports', 'Reports', '▤'],
+  ['access', 'Client access', '◫'],
+];
+---
+
+<PortalLayout title="Administration" path="/client-portal/admin/">
+  <div class="portal-app admin-app">
+    <aside class="portal-sidebar">
+      <a href="/" class="portal-brand" aria-label="Markevance home">
+        <BrandArtwork />
+      </a>
+      <div class="portal-company">
+        <span class="company-initial">M</span>
+        <span>
+          <strong>Markevance</strong>
+          <small>Administration</small>
+        </span>
+      </div>
+      <nav class="portal-nav" aria-label="Administration">
+        {sections.map(([id, label, icon]) => (
+          <button
+            type="button"
+            data-admin-section={id}
+            aria-current={id === 'clients' ? 'page' : undefined}
+          >
+            <span aria-hidden="true">{icon}</span>
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div class="portal-sidebar-bottom">
+        <a href="/client-portal/dashboard/">Open client workspace ↗</a>
+      </div>
+      <button type="button" class="portal-signout" data-admin-signout>
+        ↩ Sign out
+      </button>
+    </aside>
+    <div class="portal-app-content">
+      <header class="portal-topbar">
+        <p>
+          Markevance <span aria-hidden="true">/</span>{' '}
+          <strong>Administration</strong>
+        </p>
+        <div class="portal-account">
+          <span data-admin-email></span>
+          <ThemeToggle />
+        </div>
+      </header>
+      <main
+        id="portal-main"
+        class="portal-dashboard"
+        tabindex="-1"
+        aria-busy="true"
+      >
+        <div class="portal-heading">
+          <div>
+            <p class="portal-kicker">Administration</p>
+            <h1 data-admin-title>Client workspaces</h1>
+            <p class="portal-muted" data-admin-intro>
+              Manage access, publish progress and keep reporting up to date.
+            </p>
+          </div>
+          <button
+            class="portal-small-button"
+            type="button"
+            data-admin-refresh
+            hidden
+          >
+            Refresh ↻
+          </button>
+        </div>
+        <p
+          role="status"
+          aria-live="polite"
+          class="portal-form-status"
+          data-admin-status
+        >
+          Checking administrator access…
+        </p>
+        <a
+          href="/client-portal/"
+          class="portal-small-button"
+          data-admin-login
+          hidden
+        >
+          Go to sign in →
+        </a>
+        <div data-admin-content hidden>
+          <div class="admin-workspace-bar">
+            <label for="admin-client">Client workspace</label>
+            <select id="admin-client">
+              <option value="">Choose a client</option>
+            </select>
+            <a
+              class="portal-small-button"
+              data-client-preview
+              hidden
+              href="/client-portal/dashboard/"
+            >
+              View client dashboard ↗
+            </a>
+          </div>
+          <section data-admin-panel="clients" class="admin-stack">
+            <div class="portal-card">
+              <div class="portal-card-heading">
+                <h2>Client workspaces</h2>
+                <button
+                  type="button"
+                  class="portal-small-button"
+                  data-new-client
+                >
+                  Add client +
+                </button>
+              </div>
+              <div class="portal-table-wrap">
+                <table class="portal-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Business</th>
+                      <th scope="col">Website</th>
+                      <th scope="col">Work items</th>
+                      <th scope="col">Access</th>
+                      <th scope="col">
+                        <span class="sr-only">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody data-admin-clients></tbody>
+                </table>
+              </div>
+              <p class="portal-muted" data-no-clients hidden>
+                Add your first client to create a workspace.
+              </p>
+            </div>
+            <div class="portal-card" data-client-editor hidden>
+              <h2 data-client-editor-title>Add client</h2>
+              <form
+                class="admin-form"
+                id="admin-client-form"
+                action="/client-portal/admin/"
+                method="post"
+              >
+                <fieldset>
+                  <label>
+                    Business name
+                    <input
+                      name="name"
+                      required
+                      maxlength="120"
+                      autocomplete="organization"
+                    />
+                  </label>
+                  <label>
+                    Website address
+                    <input
+                      name="website"
+                      type="url"
+                      required
+                      maxlength="200"
+                      placeholder="https://example.com"
+                    />
+                  </label>
+                  <div class="admin-actions">
+                    <button
+                      class="portal-small-button admin-primary"
+                      type="submit"
+                    >
+                      Save client
+                    </button>
+                    <button
+                      class="portal-small-button"
+                      type="button"
+                      data-cancel-client
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </fieldset>
+              </form>
+            </div>
+          </section>
+          <section data-admin-panel="work" class="admin-stack" hidden>
+            <div class="portal-card">
+              <div class="portal-card-heading">
+                <h2>Published work plan</h2>
+                <label class="admin-inline-label">
+                  Show
+                  <select data-admin-task-filter>
+                    <option value="all">All work</option>
+                    <option value="active">In progress</option>
+                    <option value="planned">Up next</option>
+                    <option value="complete">Completed</option>
+                  </select>
+                </label>
+              </div>
+              <div data-admin-tasks></div>
+            </div>
+            <div class="portal-card">
+              <h2 data-task-editor-title>Add a work item</h2>
+              <form
+                id="admin-task-form"
+                class="admin-form"
+                action="/client-portal/admin/"
+                method="post"
+              >
+                <fieldset>
+                  <label class="admin-wide">
+                    Task title
+                    <input name="title" required maxlength="160" />
+                  </label>
+                  <label>
+                    Category
+                    <input
+                      name="category"
+                      required
+                      maxlength="60"
+                      placeholder="Website & conversion"
+                    />
+                  </label>
+                  <label>
+                    Due date
+                    <input name="due_date" type="date" required />
+                  </label>
+                  <label>
+                    Status
+                    <select name="status">
+                      <option value="planned">Up next</option>
+                      <option value="active">In progress</option>
+                      <option value="complete">Completed</option>
+                    </select>
+                  </label>
+                  <div class="admin-actions">
+                    <button
+                      class="portal-small-button admin-primary"
+                      type="submit"
+                    >
+                      Publish work item
+                    </button>
+                    <button
+                      class="portal-small-button"
+                      type="button"
+                      data-cancel-task
+                      hidden
+                    >
+                      Cancel edit
+                    </button>
+                  </div>
+                </fieldset>
+              </form>
+            </div>
+          </section>
+          <section data-admin-panel="connections" class="admin-stack" hidden>
+            <p class="portal-muted" data-google-status>
+              Checking secure reporting service…
+            </p>
+            <details class="portal-card admin-connection-help">
+              <summary>Google reporting setup instructions</summary>
+
+              <ol>
+                <li>
+                  Create a GA4 property and web data stream, then configure your
+                  website’s measurement and privacy choices.
+                </li>
+                <li>Add and verify your website in Google Search Console.</li>
+                <li>
+                  In Google Cloud, enable the Analytics Data API and Search
+                  Console API. Create a reporting service account and store its
+                  JSON credential in the Supabase Edge Function secret named{' '}
+                  <code>PORTAL_GOOGLE_SERVICE_ACCOUNT</code>.
+                </li>
+                <li>
+                  Give that service account Viewer access to the GA4 property
+                  and access to the Search Console property. Save the property
+                  details below and run a sync.
+                </li>
+              </ol>
+              <div class="admin-actions">
+                <a
+                  href="https://analytics.google.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="portal-small-button"
+                >
+                  Google Analytics ↗
+                </a>
+                <a
+                  href="https://search.google.com/search-console/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="portal-small-button"
+                >
+                  Search Console ↗
+                </a>
+                <a
+                  href="https://supabase.com/dashboard/project/wnmsdnlxqdvkbaahnmms/functions/secrets"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="portal-small-button"
+                >
+                  Secure credentials ↗
+                </a>
+              </div>
+            </details>
+            <div class="admin-connection-grid">
+              {[
+                ['ga4', 'Google Analytics 4', 'GA4 property ID', '123456789'],
+                [
+                  'search_console',
+                  'Google Search Console',
+                  'Search Console property',
+                  'sc-domain:example.com',
+                ],
+              ].map(([provider, title, label, placeholder]) => (
+                <div class="portal-card">
+                  <div class="portal-card-heading">
+                    <h2>{title}</h2>
+                    <span
+                      class="admin-source-state"
+                      data-admin-source-state={provider}
+                    >
+                      Awaiting setup
+                    </span>
+                  </div>
+                  <form
+                    class="admin-form"
+                    data-connection-form={provider}
+                    action="/client-portal/admin/"
+                    method="post"
+                  >
+                    <fieldset>
+                      <label>
+                        {label}
+                        <input
+                          name="property_id"
+                          required
+                          maxlength="255"
+                          placeholder={placeholder}
+                        />
+                      </label>
+                      <div class="admin-actions">
+                        <button class="portal-small-button" type="submit">
+                          Save source
+                        </button>
+                        <button
+                          class="portal-small-button admin-primary"
+                          type="button"
+                          data-sync-source={provider}
+                        >
+                          Sync now ↻
+                        </button>
+                      </div>
+                    </fieldset>
+                  </form>
+                  <p class="portal-card-note" data-source-detail={provider}>
+                    Save your property details to start.
+                  </p>
+                </div>
+              ))}
+            </div>
+            <p class="portal-muted">
+              Reports cover 7, 28 and 90 days, ending three days ago to allow
+              Google’s processing. Scheduled refresh can be enabled after the
+              first successful connection.
+            </p>
+          </section>
+          <section data-admin-panel="reports" class="admin-stack" hidden>
+            <div class="portal-card">
+              <div class="portal-card-heading">
+                <h2>Published reporting periods</h2>
+                <a
+                  class="portal-small-button"
+                  data-report-preview
+                  href="/client-portal/dashboard/"
+                >
+                  Open dashboard ↗
+                </a>
+              </div>
+              <div data-admin-reports></div>
+            </div>
+            <details class="portal-card">
+              <summary>Import an existing reporting snapshot</summary>
+              <p class="portal-muted">
+                Upload a validated reporting JSON file for this client.
+                Publishing replaces the selected period. Work items are managed
+                in Work & progress.
+              </p>
+              <form
+                class="admin-form"
+                id="admin-report-form"
+                action="/client-portal/admin/"
+                method="post"
+              >
+                <fieldset>
+                  <label>
+                    Reporting JSON file
+                    <input
+                      name="report"
+                      type="file"
+                      accept=".json,application/json"
+                      required
+                    />
+                  </label>
+                  <label class="admin-check">
+                    <input name="confirm" type="checkbox" required /> I checked
+                    the client, dates and figures and approve replacing this
+                    period.
+                  </label>
+                  <div class="admin-actions">
+                    <button
+                      class="portal-small-button admin-primary"
+                      type="submit"
+                    >
+                      Validate and publish
+                    </button>
+                  </div>
+                </fieldset>
+              </form>
+            </details>
+          </section>
+          <section data-admin-panel="access" class="admin-stack" hidden>
+            <div class="portal-card">
+              <h2>Customer access</h2>
+              <div data-admin-members></div>
+            </div>
+            <div class="portal-card">
+              <h2>Invite or assign a customer</h2>
+              <p class="portal-muted">
+                Existing accounts are assigned to this workspace. New accounts
+                receive an invitation to choose their password.
+              </p>
+              <form
+                class="admin-form"
+                id="admin-invite-form"
+                action="/client-portal/admin/"
+                method="post"
+              >
+                <fieldset>
+                  <label>
+                    Customer email
+                    <input
+                      name="email"
+                      type="email"
+                      required
+                      maxlength="254"
+                      autocomplete="off"
+                    />
+                  </label>
+                  <div class="admin-actions">
+                    <button
+                      class="portal-small-button admin-primary"
+                      type="submit"
+                    >
+                      Invite customer
+                    </button>
+                  </div>
+                </fieldset>
+              </form>
+              <p class="portal-setup-note">
+                Supabase’s test-email service has recipient and hourly limits.
+                Configure custom SMTP before inviting customers outside the
+                project team.
+              </p>
+            </div>
+            <div class="portal-card">
+              <h2>Invitation activity</h2>
+              <div data-admin-invitations></div>
+            </div>
+          </section>
+        </div>
+        <noscript>Enable JavaScript to use administration.</noscript>
+      </main>
+    </div>
+  </div>
+</PortalLayout>
+<script>
+  import '../../../components/portal/admin.ts';
+</script>

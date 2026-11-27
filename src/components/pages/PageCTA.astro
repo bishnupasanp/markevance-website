@@ -1,13 +1,16 @@
 ---
 import Container from '../ui/Container.astro';
 import LinkButton from '../ui/LinkButton.astro';
+import { whatsapp, whatsappLink } from '../../data/site.ts';
 interface Props {
   title?: string;
   copy?: string;
+  topic?: string;
 }
 const {
-  title = 'Start with the growth bottleneck.',
-  copy = 'Explore what a focused conversation about your customers, acquisition process and next commercial objective should cover.',
+  title = 'Where does your pipeline need work?',
+  copy = 'Tell us about the buyers you want to reach and where the conversation slows down.',
+  topic,
 } = Astro.props;
 ---
 
@@ -19,14 +22,23 @@ const {
   <Container>
     <div class="page-split">
       <div>
-        <p class="eyebrow">THE NEXT CONVERSATION</p>
         <h2 id="page-cta-title">{title}</h2>
       </div>
       <div class="page-copy">
         <p>{copy}</p>
-        <LinkButton href="/book-consultation/">
-          Book a Growth Consultation
-        </LinkButton>
+        <div class="page-cta-actions">
+          <LinkButton href="/book-consultation/">
+            Book a Growth Consultation
+          </LinkButton>
+          <a
+            class="page-cta-whatsapp"
+            href={whatsappLink(topic)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Prefer to talk now? WhatsApp {whatsapp.display}
+          </a>
+        </div>
       </div>
     </div>
   </Container>

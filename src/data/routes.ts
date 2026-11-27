@@ -100,7 +100,7 @@ export const routes: readonly RouteDefinition[] = [
     path: '/insights/',
     title: 'Insights',
     intent: 'Useful research and guides',
-    indexable: false,
+    indexable: true,
   },
   {
     path: '/case-studies/',
@@ -136,6 +136,12 @@ export const routes: readonly RouteDefinition[] = [
     path: '/client-portal/dashboard/',
     title: 'Client workspace',
     intent: 'Client-scoped website reporting and delivery progress',
+    indexable: false,
+  },
+  {
+    path: '/client-portal/admin/',
+    title: 'Administration',
+    intent: 'Protected client administration and reporting connections',
     indexable: false,
   },
   {

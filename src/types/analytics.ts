@@ -9,6 +9,8 @@ export const analyticsEventNames = [
   'service_cta_clicked',
   'case_study_viewed',
   'newsletter_signup',
+  'whatsapp_click',
+  'primary_cta_click',
 ] as const;
 export type AnalyticsEventName = (typeof analyticsEventNames)[number];
 export type AnalyticsPlacement = 'header' | 'footer' | 'page' | 'form';

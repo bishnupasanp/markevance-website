@@ -1,202 +1,222 @@
 ---
 import Container from '../ui/Container.astro';
 import Icon from '../ui/Icon.astro';
-import { engagementModels } from '../../data/home.ts';
-import { getPublishedInsights } from '../../lib/content.ts';
-import type { SitePath } from '../../types/site.ts';
+import { services } from '../../data/services.ts';
+import { industries } from '../../data/industries.ts';
+import {
+  engagementMatrix,
+  forwardLine,
+  operatingStandards,
+  sectorFunnels,
+} from '../../data/home.ts';
+import { founder } from '../../data/site.ts';
 
-const insights = await getPublishedInsights();
-const services: readonly { title: string; copy: string; href: SitePath }[] = [
-  {
-    title: 'B2B Lead Generation',
-    copy: 'Reach the right businesses. Qualify the next conversation.',
-    href: '/services/b2b-lead-generation/',
-  },
-  {
-    title: 'Paid Acquisition',
-    copy: 'Connect advertising spend with relevant enquiries.',
-    href: '/services/paid-acquisition/',
-  },
-  {
-    title: 'SEO + AEO + GEO',
-    copy: 'Make your expertise easier to discover in search.',
-    href: '/services/seo-aeo-geo/',
-  },
-  {
-    title: 'Fractional SDR',
-    copy: 'Research, outreach and follow-up through to meeting handoff.',
-    href: '/services/fractional-sdr/',
-  },
-  {
-    title: 'CRM & Automation',
-    copy: 'Give every lead an owner and a clear next action.',
-    href: '/services/crm-automation/',
-  },
-];
+const stageLabel: Record<string, string> = {
+  '/services/b2b-lead-generation/': 'Demand',
+  '/services/paid-acquisition/': 'Demand',
+  '/services/seo-aeo-geo/': 'Demand',
+  '/services/fractional-sdr/': 'Qualify',
+  '/services/crm-automation/': 'Follow-up',
+};
 ---
 
-<section
-  class="home-section overview-solutions"
-  id="solutions"
-  aria-labelledby="overview-solutions-title"
->
-  <Container>
-    <div class="overview-heading">
-      <div>
-        <p class="eyebrow">SOLUTIONS</p>
-        <h2 id="overview-solutions-title">
-          The right work.
-          <br />
-          At the right stage.
-        </h2>
-      </div>
+<section class="band band-light growth-gap" aria-labelledby="gap-title">
+  <Container class="gap-grid">
+    <h2 id="gap-title">
+      Most pipelines leak after the enquiry, not before it.
+    </h2>
+    <div class="gap-copy">
       <p>
-        Start with the bottleneck. Connect the capabilities that help your
-        business move forward.
+        Enquiries come in from ads, search and referrals. Some sit uncontacted
+        for days. Others get one call, no follow-up, and go cold. Meanwhile the
+        founder is still doing the prospecting, the qualifying and every demo.
+      </p>
+      <p>
+        More ad spend will not fix that. A connected process will: one owner
+        from the first click to the booked meeting, a written definition of a
+        qualified lead, and reports your team can act on. That is the work we
+        do.
       </p>
     </div>
-    <ol class="overview-services">
-      {services.map((item, index) => (
-        <li data-overview-reveal>
-          <a class="overview-service-link" href={item.href}>
-            <span class="list-index" aria-hidden="true">
-              0{index + 1}
-            </span>
-            <h3>{item.title}</h3>
-            <p>{item.copy}</p>
-            <span class="service-link-action">
-              Explore service <Icon name="arrow-up-right" />
-            </span>
-          </a>
+  </Container>
+</section>
+
+<section
+  class="band band-dark forward-line"
+  id="growth-system"
+  aria-labelledby="forward-title"
+>
+  <Container>
+    <div class="forward-heading">
+      <h2 id="forward-title">
+        The Forward Line: where we work, and where your team takes over.
+      </h2>
+      <p>
+        Every engagement follows the same line. We own the stages up to the
+        booked meeting. Your sales team owns the opportunity.
+      </p>
+    </div>
+    <ol class="forward-stages" id="commercial-journey">
+      {forwardLine.map((stage, index) => (
+        <li
+          class:list={[
+            'forward-stage',
+            {
+              'is-qualified': stage.qualified,
+              'is-client': stage.owner === 'client',
+            },
+          ]}
+        >
+          <span class="forward-node" aria-hidden="true"></span>
+          <span class="forward-index">0{index + 1}</span>
+          <h3>{stage.name}</h3>
+          <p>{stage.copy}</p>
         </li>
       ))}
     </ol>
-    <div class="overview-models" id="growth-solutions">
-      <p>Three ways to engage</p>
-      <ul aria-label="Engagement models">
-        {engagementModels.map((model) => (
-          <li>{model.name}</li>
-        ))}
-      </ul>
-      <a class="home-text-link" href="/services/#engagement-directory">
-        Compare models <Icon name="arrow-up-right" />
-      </a>
+    <div class="forward-owners">
+      <p class="owner-markevance">
+        <span>Markevance</span> research, demand, outreach, qualification,
+        booking
+      </p>
+      <p class="owner-client">
+        <span>Your sales team</span> demo, pricing, close
+      </p>
     </div>
   </Container>
 </section>
 
 <section
-  class="home-section overview-process"
-  data-theme="dark"
-  aria-labelledby="overview-process-title"
-  id="positioning"
+  class="band band-light engagement"
+  id="solutions"
+  aria-labelledby="models-title"
 >
   <Container>
-    <div class="overview-heading" data-overview-reveal>
-      <div>
-        <p class="eyebrow">HOW WE WORK</p>
-        <h2 id="overview-process-title">
-          Every activity needs
-          <br />a next step.
-        </h2>
-      </div>
+    <div class="engagement-heading">
+      <h2 id="models-title">Three ways to work together.</h2>
       <p>
-        Bring marketing, sales development and measurement into the same
-        conversation.
+        Each engagement is scoped after a consultation. Advertising spend is
+        kept separate from agency fees.
       </p>
     </div>
-    <ol class="overview-process-steps" id="growth-approach">
-      <li data-overview-reveal>
-        <span class="list-index">01 / UNDERSTAND</span>
-        <h3>Find the constraint.</h3>
-        <p>
-          Review your offer, audience and acquisition journey before choosing
-          channels.
-        </p>
-      </li>
-      <li data-overview-reveal>
-        <span class="list-index">02 / CONNECT</span>
-        <h3>Build the handoff.</h3>
-        <p>
-          Connect demand, qualification and follow-up with a clear owner at each
-          stage.
-        </p>
-      </li>
-      <li data-overview-reveal>
-        <span class="list-index">03 / IMPROVE</span>
-        <h3>Follow the evidence.</h3>
-        <p>
-          Review qualified enquiries, meetings and opportunities alongside
-          channel activity.
-        </p>
-      </li>
-    </ol>
-    <div class="overview-accountability">
-      <p>
-        Clear scope. Defined responsibilities. Measures agreed with your team.
-      </p>
-      <a class="home-text-link" href="/how-we-work/">
-        Explore our approach <Icon name="arrow-up-right" />
-      </a>
+    <div class="matrix-wrap">
+      <table class="engagement-matrix">
+        <caption class="sr-only">Markevance engagement models compared</caption>
+        <thead>
+          <tr>
+            <td></td>
+            {engagementMatrix.models.map((model) => (
+              <th scope="col">
+                <span class="matrix-type">{model.type}</span>
+                {model.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {engagementMatrix.rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {row.values.map((value, index) => (
+                <td data-model={engagementMatrix.models[index]?.name}>
+                  {value}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
-  </Container>
-</section>
-
-<section
-  class="home-section overview-industries"
-  aria-labelledby="overview-industries-title"
->
-  <Container>
-    <div class="overview-heading" data-overview-reveal>
-      <div>
-        <p class="eyebrow">NEPAL-FIRST</p>
-        <h2 id="overview-industries-title">Focused on your market.</h2>
-      </div>
-      <p>
-        For established businesses with a working offer and the capacity to
-        grow.
-      </p>
-    </div>
-    <div class="overview-industry-pair">
-      <article data-overview-reveal>
-        <h3>
-          <a href="/industries/technology-software/">
-            Technology & Software <Icon name="arrow-up-right" />
-          </a>
-        </h3>
-        <p>Build qualified pipeline for your sales team.</p>
-      </article>
-      <article data-overview-reveal>
-        <h3>
-          <a href="/industries/education/">
-            Education <Icon name="arrow-up-right" />
-          </a>
-        </h3>
-        <p>Connect enquiry, counselling, application and admission.</p>
-      </article>
-    </div>
-  </Container>
-</section>
-
-{insights.length > 0 && (
-  <section
-    class="home-section overview-insights"
-    aria-labelledby="overview-insights-title"
-  >
-    <Container>
-      <h2 id="overview-insights-title">From our insights.</h2>
-      <ul class="overview-insight-links">
-        {insights.slice(0, 2).map((entry) => (
+    <div class="capability-index" id="growth-solutions">
+      <h3>The five capabilities behind them</h3>
+      <ol class="service-list">
+        {services.map((service) => (
           <li>
-            <a
-              class="home-text-link"
-              href={'/insights/' + entry.data.slug + '/'}
-            >
-              {entry.data.title} <Icon name="arrow-up-right" />
+            <a class="service-row" href={service.path}>
+              <span class="service-row-stage">
+                {stageLabel[service.path] ?? 'Pipeline'}
+              </span>
+              <span class="service-row-name">{service.name}</span>
+              <span class="service-row-copy">{service.summary}</span>
+              <span class="service-row-go" aria-hidden="true">
+                <Icon name="arrow-up-right" />
+              </span>
             </a>
           </li>
         ))}
-      </ul>
-    </Container>
-  </section>
-)}
+      </ol>
+    </div>
+  </Container>
+</section>
+
+<section class="band band-slate standards" aria-labelledby="standards-title">
+  <Container>
+    <h2 id="standards-title">How we operate.</h2>
+    <ul class="standards-grid">
+      {operatingStandards.map((item) => (
+        <li>
+          <h3>{item.title}</h3>
+          <p>{item.copy}</p>
+        </li>
+      ))}
+    </ul>
+  </Container>
+</section>
+
+<section
+  class="band band-light sectors"
+  id="positioning"
+  aria-labelledby="sectors-title"
+>
+  <Container>
+    <h2 id="sectors-title">Two buying journeys we know well.</h2>
+    <div class="sector-pair">
+      {industries.map((industry) => {
+        const funnel = sectorFunnels[industry.path] ?? [];
+        return (
+          <article class="sector">
+            <img
+              src={industry.image}
+              width="887"
+              height="887"
+              loading="lazy"
+              decoding="async"
+              alt=""
+            />
+            <h3>
+              <a href={industry.path}>{industry.name}</a>
+            </h3>
+            <p>{industry.summary}</p>
+            <ol class="sector-funnel" aria-label={`${industry.name} funnel`}>
+              {funnel.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+          </article>
+        );
+      })}
+    </div>
+    <div class="founder" id="growth-approach">
+      <div class="founder-frame">
+        {/* Replace with the founder's approved headshot (4:5). */}
+        <img
+          src="/brand/markevance-monogram.svg"
+          alt=""
+          width="64"
+          height="60"
+          loading="lazy"
+        />
+      </div>
+      <div class="founder-copy">
+        <h3>Who is accountable</h3>
+        <p class="founder-name">
+          {founder.name}, {founder.jobTitle}
+        </p>
+        <p>{founder.bio}</p>
+        <a class="studio-link" href="/about/">
+          About Markevance
+        </a>
+      </div>
+    </div>
+  </Container>
+</section>

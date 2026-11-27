@@ -2,7 +2,9 @@
 import Container from '../ui/Container.astro';
 import Logo from '../ui/Logo.astro';
 import { footerNavigation } from '../../data/navigation.ts';
-import { siteConfig } from '../../data/site.ts';
+const directory = footerNavigation.filter((group) => group.label !== 'Legal');
+const legal = footerNavigation.find((group) => group.label === 'Legal');
+import { whatsapp } from '../../data/site.ts';
 ---
 
 <footer class="site-footer" data-theme="dark">
@@ -15,21 +17,21 @@ import { siteConfig } from '../../data/site.ts';
           compactOnMobile={false}
           class="footer-brand"
         />
-        <p class="text-text-muted-dark">{siteConfig.positioning}</p>
-        <p class="mt-3 text-text-muted-dark">{siteConfig.tagline}</p>
       </div>
       <section class="footer-contact" aria-labelledby="footer-contact-title">
-        <h2 id="footer-contact-title">Start a conversation.</h2>
+        <h2 id="footer-contact-title" class="sr-only">
+          Get in touch
+        </h2>
         <a href="mailto:growwith@markevance.com">
           growwith@markevance.com <span aria-hidden="true">↗</span>
         </a>
-        <a href="https://wa.me/9779815515225" target="_blank" rel="noreferrer">
-          Message on WhatsApp <span aria-hidden="true">↗</span>
+        <a href={whatsapp.href} target="_blank" rel="noreferrer">
+          WhatsApp {whatsapp.display} <span aria-hidden="true">↗</span>
         </a>
       </section>
     </div>
     <nav aria-label="Footer" class="footer-grid">
-      {footerNavigation.map((group) => (
+      {directory.map((group) => (
         <div>
           <h2 class="text-body font-semibold tracking-normal">{group.label}</h2>
           <ul>
@@ -42,14 +44,19 @@ import { siteConfig } from '../../data/site.ts';
         </div>
       ))}
     </nav>
-    <p class="footer-bottom text-small text-text-muted-dark">
-      Copyright {new Date().getFullYear()} Markevance. All rights reserved.
-    </p>
+    <div class="footer-bottom text-small text-text-muted-dark">
+      <p>© {new Date().getFullYear()} Markevance</p>
+      <nav aria-label="Legal">
+        {legal?.items.map((item) => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+      </nav>
+    </div>
   </Container>
 </footer>
 <style>
   .site-footer {
-    padding-block: 4rem;
+    padding-block: clamp(2rem, 4vw, 3.5rem) 1.15rem;
     background: var(--color-background-dark);
     color: var(--color-text-light);
   }
@@ -63,10 +70,6 @@ import { siteConfig } from '../../data/site.ts';
     display: grid;
     align-content: start;
     gap: 0.25rem;
-  }
-  .footer-contact h2 {
-    font-size: var(--text-h3);
-    margin-bottom: 1rem;
   }
   .footer-contact a {
     display: inline-flex;
@@ -84,16 +87,12 @@ import { siteConfig } from '../../data/site.ts';
     color: var(--color-link-dark);
     text-decoration: underline;
   }
-  .footer-intro > div > p:first-of-type {
-    font-size: var(--text-small);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
   .footer-intro {
     display: grid;
-    gap: 2.5rem;
+    align-items: center;
+    gap: 1rem;
     grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--border-dark);
   }
   .footer-intro > div {
@@ -102,8 +101,8 @@ import { siteConfig } from '../../data/site.ts';
   .footer-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem;
-    margin-block: 2.5rem;
+    gap: 1.5rem;
+    margin-block: 1.5rem;
   }
   .footer-grid ul {
     list-style: none;
@@ -124,31 +123,35 @@ import { siteConfig } from '../../data/site.ts';
     text-decoration: underline;
   }
   .footer-bottom {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
     max-width: none;
-    padding-top: 1.5rem;
+    padding-top: 0.75rem;
     border-top: 1px solid var(--border-dark);
   }
-  .footer-grid > div:last-child {
-    grid-column: 1 / -1;
-  }
-  .footer-grid > div:last-child ul {
+  .footer-bottom nav {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 1.5rem;
   }
-  @media (min-width: 64rem) {
+  .footer-bottom nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+  .footer-bottom nav a:hover {
+    text-decoration: underline;
+  }
+  @media (min-width: 48rem) {
     .footer-intro {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       gap: var(--space-column);
     }
     .footer-grid {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-    .footer-grid > div:last-child {
-      grid-column: auto;
-    }
-    .footer-grid > div:last-child ul {
-      display: block;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

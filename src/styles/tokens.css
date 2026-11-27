@@ -24,23 +24,23 @@
   --color-focus: var(--color-brand);
   --color-focus-dark: var(--color-link-dark);
   --font-sans:
-    'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+  --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Code', monospace;
   --container-site: 1280px;
-  --container-copy: 65ch;
-  --radius-control: 0.5rem;
-  --radius-input: 0.5rem;
-  --radius-card: 0.75rem;
-  --radius-panel: 1rem;
+  --container-copy: 62ch;
+  --radius-control: 0.25rem;
+  --radius-input: 0.25rem;
+  --radius-card: 0.25rem;
+  --radius-panel: 0.25rem;
   --text-small: 0.875rem;
-  --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.125rem);
-  --text-body--line-height: 1.7;
+  --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --text-body--line-height: 1.65;
   --text-body-large: clamp(1.125rem, 1.1rem + 0.15vw, 1.25rem);
   --text-h3: clamp(1.375rem, 1.1rem + 1vw, 2rem);
-  --text-h2: clamp(1.875rem, 1.3rem + 2vw, 3.25rem);
-  --text-h1: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
-  --text-display: clamp(2.625rem, 1.7rem + 4vw, 5.5rem);
+  --text-h2: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-h1: clamp(2.5rem, 4.6vw, 4.25rem);
+  --text-display: clamp(2.5rem, 4.6vw, 4.25rem);
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
@@ -50,7 +50,7 @@
 
 :root {
   --space-gutter: clamp(1.25rem, 3vw, 2.5rem);
-  --space-section: 4rem;
+  --space-section: clamp(4.5rem, 9vw, 8.25rem);
   --space-column: clamp(2rem, 4vw, 4rem);
   --border-dark: var(--color-border);
   --border-light: var(--color-border-light);
@@ -66,16 +66,4 @@
   --logo-aspect-ratio: 5;
   --header-height: 5rem;
   --header-mobile-height: 4.5rem;
-}
-
-@media (min-width: 48rem) {
-  :root {
-    --space-section: 5.5rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  :root {
-    --space-section: 7rem;
-  }
 }

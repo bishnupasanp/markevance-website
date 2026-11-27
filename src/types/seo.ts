@@ -8,6 +8,8 @@ export interface PageMetadata {
   canonicalURL?: string;
   ogImage?: string;
   ogImageAlt?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   type?: 'website' | 'article';
 }
 

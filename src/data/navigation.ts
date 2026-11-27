@@ -17,7 +17,6 @@ export const mainNavigation: readonly NavigationItem[] = [
   { label: 'Solutions', href: '/services/', children: serviceNavigation },
   { label: 'Industries', href: '/industries/', children: industryNavigation },
   { label: 'How We Work', href: '/how-we-work/' },
-  { label: 'Insights', href: '/insights/' },
   { label: 'About', href: '/about/' },
 ];
 
@@ -29,11 +28,11 @@ export const footerNavigation: readonly NavigationGroup[] = [
     items: [
       { label: 'About', href: '/about/' },
       { label: 'How We Work', href: '/how-we-work/' },
+      { label: 'Insights', href: '/insights/' },
       { label: 'Contact', href: '/contact/' },
       { label: 'Client portal', href: '/client-portal/' },
     ],
   },
-  { label: 'Resources', items: [{ label: 'Insights', href: '/insights/' }] },
   {
     label: 'Legal',
     items: [

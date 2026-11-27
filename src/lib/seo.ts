@@ -24,7 +24,8 @@ export function canonicalURL(path: string): string {
 export function resolveMetadata(metadata: PageMetadata) {
   return {
     title:
-      metadata.title === siteConfig.title
+      metadata.title === siteConfig.title ||
+      metadata.title.includes(siteConfig.name)
         ? metadata.title
         : `${metadata.title} | ${siteConfig.name}`,
     description: metadata.description,
@@ -35,8 +36,12 @@ export function resolveMetadata(metadata: PageMetadata) {
     type: metadata.type ?? 'website',
     image: absoluteHttpsURL(metadata.ogImage ?? brandProfileImage.src),
     imageAlt: metadata.ogImage ? metadata.ogImageAlt : brandProfileImage.alt,
-    imageWidth: metadata.ogImage ? undefined : brandProfileImage.width,
-    imageHeight: metadata.ogImage ? undefined : brandProfileImage.height,
+    imageWidth: metadata.ogImage
+      ? metadata.ogImageWidth
+      : brandProfileImage.width,
+    imageHeight: metadata.ogImage
+      ? metadata.ogImageHeight
+      : brandProfileImage.height,
     twitterCard: metadata.ogImage ? 'summary_large_image' : 'summary',
   };
 }

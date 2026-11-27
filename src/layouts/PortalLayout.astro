@@ -25,9 +25,11 @@ Astro.csp?.insertScriptHash(themeBootstrapHash);
     <SEOHead
       metadata={{
         title,
-        description: path.endsWith('/dashboard/')
-          ? 'Review your website performance, delivery progress and reporting in your Markevance client workspace.'
-          : 'Sign in to your invitation-only Markevance client account to see website reporting and delivery updates.',
+        description: path.endsWith('/admin/')
+          ? 'Manage Markevance client workspaces, customer access, delivery progress and reporting connections.'
+          : path.endsWith('/dashboard/')
+            ? 'Review your website performance, delivery progress and reporting in your Markevance client workspace.'
+            : 'Sign in to your invitation-only Markevance client account to see website reporting and delivery updates.',
         path,
         noindex: true,
       }}

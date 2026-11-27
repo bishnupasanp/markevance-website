@@ -32,7 +32,7 @@ export function initializeMenu(): void {
     )
       menu.open = false;
   });
-  const desktop = window.matchMedia('(min-width: 80rem)');
+  const desktop = window.matchMedia('(min-width: 72rem)');
   desktop.addEventListener('change', () => {
     const focusWasInMenu = menu.contains(document.activeElement);
     const desktopNavigation = header.querySelector('#primary-navigation');

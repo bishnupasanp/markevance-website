@@ -23,14 +23,9 @@ export type AcquisitionMethod =
   | 'social-media'
   | 'partnerships'
   | 'other';
-// Qualification bands are not agency prices and are not displayed in Phase 2.
+// Monthly budget bands (NPR) screen enquiries; they are not agency prices.
 export type BudgetBand =
-  | 'under-50000'
-  | '50000-100000'
-  | '100000-250000'
-  | '250000-500000'
-  | '500000-plus'
-  | 'unsure';
+  'under-50000' | '50000-100000' | '100000-200000' | '200000-plus' | 'unsure';
 
 export interface ConsultationLead {
   name: string;
