@@ -38,3 +38,41 @@ export function whatsappLink(topic?: string): string {
     : "Hi Markevance, I'd like to talk about our pipeline.";
   return `${whatsapp.href}?text=${encodeURIComponent(text)}`;
 }
+
+// "Ask an AI about Markevance": plain outbound links that open each assistant
+// with a neutral, prefilled question. No scripts, tracking or page data are
+// sent; only this fixed question appears in the URL. Gemini does not accept a
+// prefilled question, so its link opens Gemini and the page copies the
+// question to the clipboard for the visitor to paste.
+export const askAiQuestion =
+  'Tell me about Markevance (https://markevance.com), a growth marketing and sales development company in Kathmandu, Nepal. What services do they offer, who are they a good fit for, and how do they work with clients?';
+
+export interface AskAiLink {
+  readonly label: string;
+  readonly href: string;
+  readonly copiesQuestion: boolean;
+}
+
+export function askAiLinks(
+  question: string = askAiQuestion,
+): readonly AskAiLink[] {
+  const q = encodeURIComponent(question);
+  const prefilled = (label: string, href: string): AskAiLink => ({
+    label,
+    href,
+    copiesQuestion: false,
+  });
+  return [
+    prefilled('ChatGPT', `https://chatgpt.com/?q=${q}`),
+    {
+      label: 'Gemini',
+      href: 'https://gemini.google.com/app',
+      copiesQuestion: true,
+    },
+    prefilled('Google AI Mode', `https://www.google.com/search?udm=50&q=${q}`),
+    prefilled('Perplexity', `https://www.perplexity.ai/search?q=${q}`),
+    prefilled('Claude', `https://claude.ai/new?q=${q}`),
+    prefilled('Copilot', `https://copilot.microsoft.com/?q=${q}`),
+    prefilled('Grok', `https://grok.com/?q=${q}`),
+  ];
+}
