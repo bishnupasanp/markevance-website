@@ -14,7 +14,7 @@ export const publicPages = {
     headline: 'Find the right service for your next stage.',
     eyebrow: 'SOLUTIONS',
     description:
-      'Explore Markevance’s connected growth marketing and sales-development capabilities, from demand generation and lead capture to qualification and measurement.',
+      'Five connected services from Markevance in Kathmandu, Nepal: B2B lead generation, paid acquisition, SEO + AEO + GEO, Fractional SDR and CRM automation.',
     intro:
       'Find buyers, qualify enquiries and give your sales team a clear next step. Choose the support that fits the gap in your pipeline.',
   },
@@ -41,7 +41,7 @@ export const publicPages = {
     headline: 'Marketing and sales, working together.',
     eyebrow: 'ABOUT MARKEVANCE',
     description:
-      'Markevance is a Nepal-first growth marketing and sales-development business focused on connected customer acquisition for technology, software and education.',
+      'Markevance is a Growth Marketing and Sales Development company in Kathmandu, Nepal, founded by Bishnu Nakarmi, serving B2B technology and education.',
     intro:
       'Markevance helps technology and education businesses in Nepal turn market interest into conversations their teams can follow up.',
   },
@@ -59,7 +59,7 @@ export const publicPages = {
     headline: 'Notes on finding and keeping buyers.',
     eyebrow: 'MARKEVANCE INSIGHTS',
     description:
-      'The Markevance editorial focus: B2B growth, technology marketing, education, search visibility and sales development. Verified articles will appear as they are ready.',
+      'Guides on B2B lead generation, software and education marketing, AI search visibility and sales development for growing businesses in Nepal.',
     intro:
       'Explore our focus areas in search, lead generation and sales development.',
   },

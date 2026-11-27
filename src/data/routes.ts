@@ -100,7 +100,7 @@ export const routes: readonly RouteDefinition[] = [
     path: '/insights/',
     title: 'Insights',
     intent: 'Useful research and guides',
-    indexable: false,
+    indexable: true,
   },
   {
     path: '/case-studies/',

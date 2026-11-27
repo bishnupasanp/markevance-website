@@ -1,6 +1,7 @@
 ---
 import Container from '../ui/Container.astro';
 import RelatedLinks from './RelatedLinks.astro';
+import { whatsapp } from '../../data/site.ts';
 ---
 
 <section
@@ -20,10 +21,10 @@ import RelatedLinks from './RelatedLinks.astro';
         <p>For project enquiries, introductions and general questions.</p>
         <span>growwith@markevance.com</span>
       </a>
-      <a href="https://wa.me/9779815515225" target="_blank" rel="noreferrer">
+      <a href={whatsapp.href} target="_blank" rel="noreferrer">
         <h3>Message on WhatsApp</h3>
         <p>Start a direct conversation with Markevance.</p>
-        <span>+977 9815515225</span>
+        <span>{whatsapp.display}</span>
       </a>
     </div>
     <div class="system-connection">

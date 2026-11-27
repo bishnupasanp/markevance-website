@@ -169,6 +169,21 @@ const endpoint = resolveFormspreeEndpoint(
             ]}
           />
           <ConsultationField
+            name="monthlyBudget"
+            label="Monthly budget"
+            type="select"
+            required
+            wide
+            hint="Used only to suggest a realistic scope. We do not publish prices."
+            options={[
+              ['under-50000', 'Under NPR 50,000'],
+              ['50000-100000', 'NPR 50,000 – 100,000'],
+              ['100000-200000', 'NPR 100,000 – 200,000'],
+              ['200000-plus', 'NPR 200,000+'],
+              ['unsure', 'Not sure yet'],
+            ]}
+          />
+          <ConsultationField
             name="objective"
             label="What would you like to change in the next 3–6 months?"
             type="textarea"
@@ -188,8 +203,8 @@ const endpoint = resolveFormspreeEndpoint(
           Send consultation request <span aria-hidden="true">↗</span>
         </button>
         <p class="intake-handoff">
-          Continue to verification and confirmation on Formspree. Sending a
-          request does not reserve a meeting.
+          Next, you’ll confirm your request on Formspree. We then reply to
+          arrange a conversation.
         </p>
         <p
           class="intake-status"

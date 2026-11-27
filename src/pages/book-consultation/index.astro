@@ -10,6 +10,7 @@ const breadcrumbs: BreadcrumbItem[] = [
   { label: 'Home', href: '/' },
   { label: route.title },
 ];
+import { whatsapp, whatsappLink } from '../../data/site.ts';
 ---
 
 <PageLayout
@@ -26,11 +27,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     <LinkButton href="#consultation-form">Start your brief</LinkButton>
     <a
       class="text-link consultation-whatsapp"
-      href="https://wa.me/9779815515225"
+      href={whatsappLink('a growth consultation')}
       target="_blank"
       rel="noreferrer"
     >
-      Message on WhatsApp
+      Prefer to talk now? WhatsApp {whatsapp.display}
     </a>
   </div>
   <div class="consultation-page">
@@ -60,8 +61,7 @@ const breadcrumbs: BreadcrumbItem[] = [
         <li>
           <h3>Agree a next step</h3>
           <p>
-            If there’s a fit, discuss a meeting and the right scope. Nothing is
-            booked automatically.
+            If there’s a fit, we arrange a meeting and agree the right scope.
           </p>
         </li>
       </ol>
@@ -83,7 +83,7 @@ const breadcrumbs: BreadcrumbItem[] = [
   }
   .consultation-content {
     border: 1px solid var(--border-light);
-    border-radius: 1rem;
+    border-radius: var(--radius-panel);
     background: var(--color-surface-light);
     padding: clamp(1.25rem, 3vw, 2.5rem);
   }

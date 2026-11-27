@@ -9,10 +9,10 @@ export const services: readonly ServiceDefinition[] = [
     name: 'B2B Lead Generation',
     summary:
       'Find businesses that fit your offer and give your sales team a clear reason to reach out.',
-    title: 'B2B Lead Generation in Nepal',
+    title: 'B2B Lead Generation Agency in Nepal',
     headline: 'Build a pipeline your sales team can work.',
     description:
-      'B2B lead generation for technology and software businesses in Nepal: targeting, demand generation, lead capture and qualification connected to sales.',
+      'Markevance, a Growth Marketing and Sales Development company in Kathmandu, Nepal, runs B2B lead generation for technology and software teams.',
     intro:
       'Connect the right target accounts, a clear buying problem and a useful next conversation. Markevance brings inbound marketing and outbound prospecting into one lead-generation process.',
     problem: {
@@ -75,6 +75,7 @@ export const services: readonly ServiceDefinition[] = [
       },
       { label: 'Fractional SDR', href: '/services/fractional-sdr/' },
       { label: 'Paid Acquisition', href: '/services/paid-acquisition/' },
+      { label: 'SEO + AEO + GEO', href: '/services/seo-aeo-geo/' },
       { label: 'How We Work', href: '/how-we-work/' },
     ],
   },
@@ -84,10 +85,10 @@ export const services: readonly ServiceDefinition[] = [
     name: 'Paid Acquisition',
     summary:
       'Connect each campaign to a relevant landing page and see which ads bring enquiries your team can use.',
-    title: 'Paid Acquisition & Advertising in Nepal',
+    title: 'Google Ads & Paid Acquisition in Nepal',
     headline: 'Connect paid attention to qualified demand.',
     description:
-      'Paid acquisition planning and campaign management for technology and education businesses, connecting advertising, landing pages and lead-quality measurement.',
+      'Markevance, a Growth Marketing and Sales Development company in Kathmandu, Nepal, runs Google Ads, Meta and LinkedIn campaigns measured by lead quality.',
     intro:
       'Build advertising around a commercial objective, the right audience and a measurable enquiry journey. Markevance connects campaign decisions with what happens after the click.',
     problem: {
@@ -153,10 +154,10 @@ export const services: readonly ServiceDefinition[] = [
     name: 'SEO + AEO + GEO',
     summary:
       'Help buyers discover your expertise through search results and AI-assisted answers.',
-    title: 'SEO, AEO & GEO Services in Nepal',
+    title: 'SEO, AEO & GEO: AI Search Optimization in Nepal',
     headline: 'Make your expertise easier to find and understand.',
     description:
-      'Connected SEO, answer-engine and AI-search visibility work: technical foundations, useful content, clear entities and measurement for Nepal-first businesses.',
+      'Markevance, a Growth Marketing and Sales Development company in Kathmandu, Nepal, offers SEO, AEO and GEO: AI search optimization for B2B and education.',
     intro:
       'Treat search visibility as one connected discipline. Markevance works on technical access, relevant content and credible information that helps buyers evaluate your business.',
     problem: {
@@ -216,6 +217,7 @@ export const services: readonly ServiceDefinition[] = [
       },
       { label: 'Education', href: '/industries/education/' },
       { label: 'B2B Lead Generation', href: '/services/b2b-lead-generation/' },
+      { label: 'Paid Acquisition', href: '/services/paid-acquisition/' },
       { label: 'How We Work', href: '/how-we-work/' },
     ],
   },
@@ -225,10 +227,10 @@ export const services: readonly ServiceDefinition[] = [
     name: 'Fractional SDR',
     summary:
       'Add prospect research, outreach and meeting qualification to your sales team.',
-    title: 'Fractional SDR & Sales Development in Nepal',
+    title: 'Fractional SDR & B2B Sales Development in Nepal',
     headline: 'Give promising conversations a clear next step.',
     description:
-      'Fractional sales-development support for B2B businesses: prospect research, outreach, qualification, follow-up and meeting booking with a clear client handoff.',
+      'Markevance, a Growth Marketing and Sales Development company in Kathmandu, Nepal, runs Fractional SDR outreach, qualification and B2B appointment setting.',
     intro:
       'Add structured sales-development capacity without immediately building a full internal SDR function. Markevance supports the work between identifying a prospect and booking a relevant sales conversation.',
     problem: {
@@ -297,10 +299,10 @@ export const services: readonly ServiceDefinition[] = [
     name: 'CRM & Automation',
     summary:
       'Give each enquiry an owner, a next action and a follow-up date in your CRM.',
-    title: 'CRM & Marketing Automation Support in Nepal',
+    title: 'CRM Setup & Sales Pipeline Automation in Nepal',
     headline: 'Make the next action visible.',
     description:
-      'CRM and follow-up process support for technology and education businesses: lead stages, ownership, handoffs, practical automation and accountable reporting.',
+      'Markevance, a Growth Marketing and Sales Development company in Kathmandu, Nepal, handles CRM setup, sales pipeline automation and lead follow-up.',
     intro:
       'Build a lead-management process your team can actually maintain. Markevance connects enquiry sources, clear stages, assigned ownership and useful follow-up automation.',
     problem: {

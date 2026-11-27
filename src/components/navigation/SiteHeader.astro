@@ -46,15 +46,10 @@ import ThemeToggle from '../ui/ThemeToggle.astro';
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(
-      in srgb,
-      var(--color-background-dark) 96%,
-      transparent
-    );
+    background: var(--color-background-dark);
     color: var(--color-text-light);
     border-bottom: 1px solid var(--border-dark);
     container-type: inline-size;
-    backdrop-filter: blur(12px);
   }
   :global(.header-inner) {
     display: grid;
@@ -79,7 +74,7 @@ import ThemeToggle from '../ui/ThemeToggle.astro';
     min-height: var(--touch-target);
     padding: 0.5rem 1rem;
     border: 1px solid var(--border-dark);
-    border-radius: 999px;
+    border-radius: 0.25rem;
     cursor: pointer;
     list-style: none;
     font-size: var(--text-small);

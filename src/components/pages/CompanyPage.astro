@@ -34,6 +34,7 @@ const operatingWork = [
     copy: 'Use the evidence to change targeting, messages, landing pages or follow-up. Record what changed, why it changed and what the next review should establish.',
   },
 ];
+import { founder } from '../../data/site.ts';
 ---
 
 {kind === 'process' ? (
@@ -92,7 +93,6 @@ const operatingWork = [
       <Container>
         <div class="page-split">
           <div>
-            <p class="eyebrow">Our approach</p>
             <h2 id="company-philosophy">What happens after the enquiry?</h2>
           </div>
           <div class="page-copy" id="company-market">
@@ -114,13 +114,31 @@ const operatingWork = [
       </Container>
     </section>
     <section
+      class="page-band"
+      data-theme="dark"
+      aria-labelledby="company-founder"
+    >
+      <Container>
+        <div class="page-split">
+          <div>
+            <h2 id="company-founder">Who leads Markevance?</h2>
+          </div>
+          <div class="page-copy">
+            <p>
+              <strong>{founder.name}</strong>, {founder.jobTitle}.
+            </p>
+            <p>{founder.bio}</p>
+          </div>
+        </div>
+      </Container>
+    </section>
+    <section
       class="page-band page-band-light"
       aria-labelledby="company-principles"
     >
       <Container>
         <div class="page-split">
           <div>
-            <p class="eyebrow">WORKING PRINCIPLES</p>
             <h2 id="company-principles">What you can expect from us.</h2>
           </div>
           <ul class="principles-list">

@@ -3,7 +3,6 @@ import BaseLayout from './BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import Section from '../components/ui/Section.astro';
 import Heading from '../components/ui/Heading.astro';
-import Eyebrow from '../components/ui/Eyebrow.astro';
 import Breadcrumbs from '../components/navigation/Breadcrumbs.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import { breadcrumbSchema } from '../lib/structured-data.ts';
@@ -21,7 +20,6 @@ interface Props extends PageMetadata {
 const {
   breadcrumbs = [],
   heading,
-  eyebrow = 'MARKEVANCE',
   intro,
   image,
   fullWidth = false,
@@ -50,7 +48,6 @@ const hasVisual = Boolean(image) || Astro.slots.has('visual');
         ]}
       >
         <div class="page-hero-copy">
-          <Eyebrow class="page-eyebrow">{eyebrow}</Eyebrow>
           <Heading level={1} id="page-title" class="page-title">
             {heading ?? metadata.title}
           </Heading>

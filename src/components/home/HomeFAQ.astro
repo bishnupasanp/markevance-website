@@ -2,12 +2,13 @@
 import Container from '../ui/Container.astro';
 import Icon from '../ui/Icon.astro';
 import { homeCopy } from '../../data/home.ts';
+import JsonLd from '../seo/JsonLd.astro';
+import { faqSchema } from '../../lib/structured-data.ts';
 ---
 
 <section class="home-section faq-section" aria-labelledby="faq-title">
   <Container class="faq-layout">
     <div>
-      <p class="eyebrow">QUESTIONS & ANSWERS</p>
       <h2 id="faq-title">About Markevance.</h2>
     </div>
     <div class="faq-list">
@@ -22,4 +23,5 @@ import { homeCopy } from '../../data/home.ts';
       ))}
     </div>
   </Container>
+  <JsonLd data={faqSchema(homeCopy.faq)} />
 </section>

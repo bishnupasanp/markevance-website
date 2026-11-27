@@ -1,27 +1,30 @@
 ---
 import Container from '../ui/Container.astro';
+import { whatsapp, whatsappLink } from '../../data/site.ts';
 ---
 
-<section class="studio-contact" aria-labelledby="consultation-title">
+<section
+  class="band band-dark studio-contact"
+  aria-labelledby="consultation-title"
+>
   <Container class="contact-spread">
-    <div>
-      <p class="studio-label">
-        <span class="label-rule" aria-hidden="true"></span> Work with us
-      </p>
-      <h2 id="consultation-title">
-        What’s your next
-        <br />
-        <em>growth priority?</em>
-      </h2>
-    </div>
+    <h2 id="consultation-title">Tell us where your pipeline stalls.</h2>
     <div class="contact-next">
       <p>
-        Bring us the part of your pipeline that needs attention. We’ll talk
-        through where to start.
+        Bring us the stage that is costing you deals. We will tell you plainly
+        whether we can help, and where we would start.
       </p>
       <a class="studio-action" href="/book-consultation/">
-        Book a consultation
+        Book a Growth Consultation
       </a>
+      <p class="contact-direct">
+        Or reach us directly:{' '}
+        <a href={whatsappLink()} target="_blank" rel="noreferrer">
+          WhatsApp {whatsapp.display}
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:growwith@markevance.com">growwith@markevance.com</a>
+      </p>
     </div>
   </Container>
 </section>

@@ -4,6 +4,7 @@ import Logo from '../ui/Logo.astro';
 import { footerNavigation } from '../../data/navigation.ts';
 const directory = footerNavigation.filter((group) => group.label !== 'Legal');
 const legal = footerNavigation.find((group) => group.label === 'Legal');
+import { whatsapp } from '../../data/site.ts';
 ---
 
 <footer class="site-footer" data-theme="dark">
@@ -24,8 +25,8 @@ const legal = footerNavigation.find((group) => group.label === 'Legal');
         <a href="mailto:growwith@markevance.com">
           growwith@markevance.com <span aria-hidden="true">↗</span>
         </a>
-        <a href="https://wa.me/9779815515225" target="_blank" rel="noreferrer">
-          Message on WhatsApp <span aria-hidden="true">↗</span>
+        <a href={whatsapp.href} target="_blank" rel="noreferrer">
+          WhatsApp {whatsapp.display} <span aria-hidden="true">↗</span>
         </a>
       </section>
     </div>

@@ -8,14 +8,38 @@ import SiteFooter from '../components/layout/SiteFooter.astro';
 import SEOHead from '../components/seo/SEOHead.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import ThemeScript from '../components/ui/ThemeScript.astro';
+import ConsentAnalytics from '../components/analytics/ConsentAnalytics.astro';
 import { themeBootstrapHash } from '../components/ui/theme-bootstrap.ts';
 import { organizationSchema, websiteSchema } from '../lib/structured-data.ts';
 import type { PageMetadata } from '../types/seo.ts';
+import { ogImageHeight, ogImageWidth, ogImages } from '../data/og-images.ts';
 interface Props {
   metadata: PageMetadata;
 }
-const { metadata } = Astro.props;
-Astro.csp?.insertDirective("connect-src 'none'");
+const { metadata: pageMetadata } = Astro.props;
+const card = pageMetadata.ogImage ? undefined : ogImages[pageMetadata.path];
+const metadata: PageMetadata = card
+  ? {
+      ...pageMetadata,
+      ogImage: card.src,
+      ogImageAlt: card.alt,
+      ogImageWidth,
+      ogImageHeight,
+    }
+  : pageMetadata;
+// GA4 is inert unless PUBLIC_GA4_MEASUREMENT_ID is set at build time.
+const ga4Id = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? '';
+const ga4Enabled = /^G-[A-Z0-9]{4,20}$/.test(ga4Id);
+if (ga4Enabled) {
+  // Exact GA4 origins only; no wildcards. Nothing loads before consent.
+  Astro.csp?.insertDirective(
+    'connect-src https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://region1.analytics.google.com',
+  );
+  Astro.csp?.insertScriptResource("'self'");
+  Astro.csp?.insertScriptResource('https://www.googletagmanager.com');
+} else {
+  Astro.csp?.insertDirective("connect-src 'none'");
+}
 Astro.csp?.insertDirective('form-action https://formspree.io');
 Astro.csp?.insertScriptHash(themeBootstrapHash);
 ---
@@ -36,5 +60,6 @@ Astro.csp?.insertScriptHash(themeBootstrapHash);
       <slot />
     </main>
     <SiteFooter />
+    {ga4Enabled && <ConsentAnalytics measurementId={ga4Id} />}
   </body>
 </html>

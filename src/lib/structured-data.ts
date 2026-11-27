@@ -1,4 +1,4 @@
-import { siteConfig } from '../data/site.ts';
+import { areaServed, founder, siteConfig } from '../data/site.ts';
 import { brandProfileImage } from '../data/logo.ts';
 import { canonicalURL } from './seo.ts';
 import type { JsonValue } from '../types/seo.ts';
@@ -16,17 +16,27 @@ export function serializeJsonLd(data: JsonValue): string {
 export function organizationSchema(): JsonValue {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    '@type': ['Organization', 'ProfessionalService'],
     '@id': `${siteConfig.origin}/#organization`,
     name: siteConfig.name,
     url: `${siteConfig.origin}/`,
-    description: siteConfig.positioning,
+    description: siteConfig.description,
+    slogan: siteConfig.tagline,
     logo: {
       '@type': 'ImageObject',
       url: `${siteConfig.origin}${brandProfileImage.src}`,
       width: brandProfileImage.width,
       height: brandProfileImage.height,
     },
+    image: `${siteConfig.origin}${brandProfileImage.src}`,
+    founder: {
+      '@type': 'Person',
+      name: founder.name,
+      jobTitle: founder.jobTitle,
+    },
+    areaServed: areaServed.map((name) => ({ '@type': 'Country', name })),
+    email: 'growwith@markevance.com',
+    telephone: '+977-9815515225',
   };
 }
 
@@ -73,5 +83,46 @@ export function breadcrumbSchema(
       name: item.label,
       item: canonicalURL(item.href ?? currentPath),
     })),
+  };
+}
+
+export interface FaqItem {
+  readonly question: string;
+  readonly answer: string;
+}
+
+// Must mirror the visible question and answer text exactly.
+export function faqSchema(items: readonly FaqItem[]): JsonValue {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}
+
+export function articleSchema(article: {
+  title: string;
+  description: string;
+  path: string;
+  authorName: string;
+  publishedAt: string;
+  updatedAt?: string;
+}): JsonValue {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: article.title,
+    description: article.description,
+    url: canonicalURL(article.path),
+    mainEntityOfPage: canonicalURL(article.path),
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt ?? article.publishedAt,
+    inLanguage: siteConfig.language,
+    author: { '@type': 'Person', name: article.authorName },
+    publisher: { '@id': `${siteConfig.origin}/#organization` },
   };
 }

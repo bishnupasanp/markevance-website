@@ -1,0 +1,30 @@
+---
+import Container from '../ui/Container.astro';
+import JsonLd from '../seo/JsonLd.astro';
+import { faqSchema, type FaqItem } from '../../lib/structured-data.ts';
+interface Props {
+  name: string;
+  heading?: string;
+  items: readonly FaqItem[];
+}
+const { name, heading, items } = Astro.props;
+---
+
+<section class="page-band page-band-light" aria-labelledby="service-faq">
+  <Container>
+    <div class="page-split">
+      <div>
+        <h2 id="service-faq">{heading ?? `Common questions about ${name}`}</h2>
+      </div>
+      <div class="service-faq-list">
+        {items.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </Container>
+  <JsonLd data={faqSchema(items)} />
+</section>

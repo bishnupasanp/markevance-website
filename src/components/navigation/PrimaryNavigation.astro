@@ -2,6 +2,7 @@
 import LinkButton from '../ui/LinkButton.astro';
 import { mainNavigation, serviceNavigation } from '../../data/navigation.ts';
 import Icon from '../ui/Icon.astro';
+import { whatsapp, whatsappLink } from '../../data/site.ts';
 interface Props {
   mobile?: boolean;
 }
@@ -49,11 +50,18 @@ const path = Astro.url.pathname;
   )}
   <div class="navigation-actions">
     <LinkButton href="/book-consultation/">
-      Let’s talk <Icon name="arrow-up-right" />
+      Book a Growth Consultation
     </LinkButton>
-    <a class="menu-portal" href="/client-portal/">
-      Client portal
-    </a>
+    {mobile && (
+      <a
+        class="menu-portal"
+        href={whatsappLink()}
+        target="_blank"
+        rel="noreferrer"
+      >
+        WhatsApp {whatsapp.display}
+      </a>
+    )}
   </div>
 </nav>
 <style>
@@ -78,7 +86,6 @@ const path = Astro.url.pathname;
     max-height: calc(100dvh - var(--header-mobile-height));
     overflow-y: auto;
     overscroll-behavior: contain;
-    box-shadow: 0 24px 40px #00000012;
     animation: menu-enter 180ms var(--ease-standard);
   }
   ul {

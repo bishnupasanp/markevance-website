@@ -3,100 +3,220 @@ import Container from '../ui/Container.astro';
 import Icon from '../ui/Icon.astro';
 import { services } from '../../data/services.ts';
 import { industries } from '../../data/industries.ts';
-import { getPublishedInsights } from '../../lib/content.ts';
-const insights = await getPublishedInsights();
+import {
+  engagementMatrix,
+  forwardLine,
+  operatingStandards,
+  sectorFunnels,
+} from '../../data/home.ts';
+import { founder } from '../../data/site.ts';
+
+const stageLabel: Record<string, string> = {
+  '/services/b2b-lead-generation/': 'Demand',
+  '/services/paid-acquisition/': 'Demand',
+  '/services/seo-aeo-geo/': 'Demand',
+  '/services/fractional-sdr/': 'Qualify',
+  '/services/crm-automation/': 'Follow-up',
+};
 ---
 
-<section
-  class="studio-services"
-  id="solutions"
-  aria-labelledby="services-title"
->
-  <Container class="service-spread">
-    <div class="studio-section-intro">
-      <p class="studio-label">
-        <span class="label-rule" aria-hidden="true"></span> Solutions
+<section class="band band-light growth-gap" aria-labelledby="gap-title">
+  <Container class="gap-grid">
+    <h2 id="gap-title">
+      Most pipelines leak after the enquiry, not before it.
+    </h2>
+    <div class="gap-copy">
+      <p>
+        Enquiries come in from ads, search and referrals. Some sit uncontacted
+        for days. Others get one call, no follow-up, and go cold. Meanwhile the
+        founder is still doing the prospecting, the qualifying and every demo.
       </p>
-      <h2 id="services-title">
-        Where does your
-        <br />
-        <em>pipeline stall?</em>
-      </h2>
-      <p>Explore five ways we help your team find buyers and follow up.</p>
-      <a
-        class="studio-link"
-        id="growth-solutions"
-        href="/services/#engagement-directory"
-      >
-        Compare engagement models
-      </a>
-    </div>
-    <div class="service-guide">
-      {services.map((service, index) => (
-        <details name="service-guide" class="guide-row" open={index === 0}>
-          <summary>
-            <span>{service.name}</span>
-            <span class="guide-toggle" aria-hidden="true">
-              <Icon name="plus" />
-            </span>
-          </summary>
-          <div class="guide-copy">
-            <p>{service.summary}</p>
-            <a class="studio-link" href={service.path}>
-              Explore {service.name}
-            </a>
-          </div>
-        </details>
-      ))}
+      <p>
+        More ad spend will not fix that. A connected process will: one owner
+        from the first click to the booked meeting, a written definition of a
+        qualified lead, and reports your team can act on. That is the work we
+        do.
+      </p>
     </div>
   </Container>
 </section>
+
 <section
-  class="studio-sectors"
+  class="band band-dark forward-line"
+  id="growth-system"
+  aria-labelledby="forward-title"
+>
+  <Container>
+    <div class="forward-heading">
+      <h2 id="forward-title">
+        The Forward Line: where we work, and where your team takes over.
+      </h2>
+      <p>
+        Every engagement follows the same line. We own the stages up to the
+        booked meeting. Your sales team owns the opportunity.
+      </p>
+    </div>
+    <ol class="forward-stages" id="commercial-journey">
+      {forwardLine.map((stage, index) => (
+        <li
+          class:list={[
+            'forward-stage',
+            {
+              'is-qualified': stage.qualified,
+              'is-client': stage.owner === 'client',
+            },
+          ]}
+        >
+          <span class="forward-node" aria-hidden="true"></span>
+          <span class="forward-index">0{index + 1}</span>
+          <h3>{stage.name}</h3>
+          <p>{stage.copy}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="forward-owners">
+      <p class="owner-markevance">
+        <span>Markevance</span> research, demand, outreach, qualification,
+        booking
+      </p>
+      <p class="owner-client">
+        <span>Your sales team</span> demo, pricing, close
+      </p>
+    </div>
+  </Container>
+</section>
+
+<section
+  class="band band-light engagement"
+  id="solutions"
+  aria-labelledby="models-title"
+>
+  <Container>
+    <div class="engagement-heading">
+      <h2 id="models-title">Three ways to work together.</h2>
+      <p>
+        Each engagement is scoped after a consultation. Advertising spend is
+        kept separate from agency fees.
+      </p>
+    </div>
+    <div class="matrix-wrap">
+      <table class="engagement-matrix">
+        <caption class="sr-only">Markevance engagement models compared</caption>
+        <thead>
+          <tr>
+            <td></td>
+            {engagementMatrix.models.map((model) => (
+              <th scope="col">
+                <span class="matrix-type">{model.type}</span>
+                {model.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {engagementMatrix.rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {row.values.map((value, index) => (
+                <td data-model={engagementMatrix.models[index]?.name}>
+                  {value}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="capability-index" id="growth-solutions">
+      <h3>The five capabilities behind them</h3>
+      <ol class="service-list">
+        {services.map((service) => (
+          <li>
+            <a class="service-row" href={service.path}>
+              <span class="service-row-stage">
+                {stageLabel[service.path] ?? 'Pipeline'}
+              </span>
+              <span class="service-row-name">{service.name}</span>
+              <span class="service-row-copy">{service.summary}</span>
+              <span class="service-row-go" aria-hidden="true">
+                <Icon name="arrow-up-right" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </Container>
+</section>
+
+<section class="band band-slate standards" aria-labelledby="standards-title">
+  <Container>
+    <h2 id="standards-title">How we operate.</h2>
+    <ul class="standards-grid">
+      {operatingStandards.map((item) => (
+        <li>
+          <h3>{item.title}</h3>
+          <p>{item.copy}</p>
+        </li>
+      ))}
+    </ul>
+  </Container>
+</section>
+
+<section
+  class="band band-light sectors"
   id="positioning"
   aria-labelledby="sectors-title"
 >
   <Container>
-    <div class="sector-heading">
-      <div>
-        <p class="studio-label">
-          <span class="label-rule" aria-hidden="true"></span> Industries
-        </p>
-        <h2 id="sectors-title">Who we work with.</h2>
-      </div>
-      <a class="studio-link" id="growth-approach" href="/how-we-work/">
-        Our approach
-      </a>
-    </div>
-    <div class="sector-grid">
-      {industries.map((industry) => (
-        <a class="sector-tile" href={industry.path}>
-          <img
-            src={industry.image}
-            width="887"
-            height="887"
-            loading="lazy"
-            decoding="async"
-            alt=""
-          />
-          <div>
-            <h3>{industry.name}</h3>
+    <h2 id="sectors-title">Two buying journeys we know well.</h2>
+    <div class="sector-pair">
+      {industries.map((industry) => {
+        const funnel = sectorFunnels[industry.path] ?? [];
+        return (
+          <article class="sector">
+            <img
+              src={industry.image}
+              width="887"
+              height="887"
+              loading="lazy"
+              decoding="async"
+              alt=""
+            />
+            <h3>
+              <a href={industry.path}>{industry.name}</a>
+            </h3>
             <p>{industry.summary}</p>
-          </div>
+            <ol class="sector-funnel" aria-label={`${industry.name} funnel`}>
+              {funnel.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+          </article>
+        );
+      })}
+    </div>
+    <div class="founder" id="growth-approach">
+      <div class="founder-frame">
+        {/* Replace with the founder's approved headshot (4:5). */}
+        <img
+          src="/brand/markevance-monogram.svg"
+          alt=""
+          width="64"
+          height="60"
+          loading="lazy"
+        />
+      </div>
+      <div class="founder-copy">
+        <h3>Who is accountable</h3>
+        <p class="founder-name">
+          {founder.name}, {founder.jobTitle}
+        </p>
+        <p>{founder.bio}</p>
+        <a class="studio-link" href="/about/">
+          About Markevance
         </a>
-      ))}
+      </div>
     </div>
   </Container>
 </section>
-{insights.length > 0 && (
-  <section class="studio-insights">
-    <Container>
-      <h2>Latest insights</h2>
-      {insights.slice(0, 2).map((entry) => (
-        <a class="studio-link" href={`/insights/${entry.data.slug}/`}>
-          {entry.data.title}
-        </a>
-      ))}
-    </Container>
-  </section>
-)}

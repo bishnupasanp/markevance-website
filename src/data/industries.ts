@@ -8,10 +8,10 @@ export const industries: readonly IndustryDefinition[] = [
     name: 'Technology & Software',
     image: '/images/technology-studio.webp',
     summary: 'From the first product search to a qualified demo.',
-    title: 'Technology & Software Marketing in Nepal',
+    title: 'B2B Technology & Software Marketing in Nepal',
     headline: 'Connect a strong product to the right buying conversation.',
     description:
-      'Growth marketing and sales development for technology and software businesses in Nepal, connecting target accounts, qualified conversations and client-led sales.',
+      'Markevance, a Growth Marketing and Sales Development company in Kathmandu, Nepal, helps B2B software, SaaS and IT firms book qualified sales conversations.',
     intro:
       'For technology businesses with a working product, existing customers and capacity to grow. Markevance connects demand generation and sales development around the way B2B buyers evaluate a solution.',
     audience: [
@@ -78,6 +78,7 @@ export const industries: readonly IndustryDefinition[] = [
       { label: 'B2B Lead Generation', href: '/services/b2b-lead-generation/' },
       { label: 'Fractional SDR', href: '/services/fractional-sdr/' },
       { label: 'SEO + AEO + GEO', href: '/services/seo-aeo-geo/' },
+      { label: 'CRM & Automation', href: '/services/crm-automation/' },
       { label: 'How We Work', href: '/how-we-work/' },
     ],
   },
@@ -86,10 +87,10 @@ export const industries: readonly IndustryDefinition[] = [
     name: 'Education',
     image: '/images/education-campus.webp',
     summary: 'From programme discovery to an admissions conversation.',
-    title: 'Education Marketing & Student Enquiries in Nepal',
+    title: 'Student Admission Marketing for Colleges in Nepal',
     headline: 'Build a clearer path from enquiry to admission.',
     description:
-      'Education marketing for colleges, consultancies, training and EdTech in Nepal, connecting accurate programme information, qualified enquiries and counselling follow-up.',
+      'Markevance, a Growth Marketing and Sales Development company in Kathmandu, Nepal, runs student admission marketing and education CRM for colleges.',
     intro:
       'Bring acquisition and admissions follow-up into one measurable journey. Markevance helps education providers explain their programmes, reach relevant prospective students and manage the next conversation.',
     audience: [

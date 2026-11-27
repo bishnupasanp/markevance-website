@@ -4,8 +4,8 @@
   --logo-mobile-width: clamp(9rem, 40vw, 12rem);
   --header-height: 4.5rem;
   --header-mobile-height: 4rem;
-  --radius-control: 1.65rem;
-  --space-section: clamp(3rem, 6vw, 5.75rem);
+  --radius-control: 0.25rem;
+  --space-section: clamp(4.5rem, 9vw, 8.25rem);
   color: var(--color-text-dark);
   background: var(--color-background-light);
 }
@@ -31,12 +31,12 @@ html[data-color-mode='light'] .public-site .site-header {
   --color-background-dark: #fcfbf8;
 }
 .public-site .site-header .button-primary {
-  color: var(--color-background-dark);
-  background: var(--color-text-light);
+  color: var(--color-action-text);
+  background: var(--color-brand);
   font-size: 0.94rem;
   padding-inline: 1.35rem;
 }
 .public-site .site-header .button-primary:hover {
   box-shadow: none;
-  opacity: 0.87;
+  background: var(--color-brand-hover);
 }

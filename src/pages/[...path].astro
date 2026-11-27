@@ -82,23 +82,11 @@ const eyebrow = service
       data={serviceSchema(service.name, service.description, service.path)}
     />
   )}
-  {service && (
-    <aside slot="visual" class="workflow-preview" aria-label="Service process">
-      <h2>How it works</h2>
-      <ol>
-        {service.process.map((step) => (
-          <li>
-            <strong>{step.title}</strong>
-            <span>{step.copy}</span>
-          </li>
-        ))}
-      </ol>
-      <a href="#service-process">See the full process</a>
-    </aside>
-  )}
   {(service || industry) && (
     <div slot="hero" class="foundation-links">
-      <LinkButton href="/book-consultation/">Book a consultation</LinkButton>
+      <LinkButton href="/book-consultation/">
+        Book a Growth Consultation
+      </LinkButton>
       <a
         class="mast-link"
         href={service ? '#service-work' : '#industry-journey'}

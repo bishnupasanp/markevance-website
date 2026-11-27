@@ -6,8 +6,9 @@ import type {
   AnalyticsPlacement,
 } from '../types/analytics.ts';
 
+// consultation_form_submitted is deliberately not gated here: it records a
+// validated request handed to Formspree verification, not confirmed receipt.
 const conversionEvents: readonly AnalyticsEventName[] = [
-  'consultation_form_submitted',
   'contact_form_submitted',
   'consultation_booked',
   'newsletter_signup',
@@ -19,9 +20,13 @@ const placements: readonly AnalyticsPlacement[] = [
   'form',
 ];
 
-export function createAnalytics(adapter?: AnalyticsAdapter) {
+export function createAnalytics(initialAdapter?: AnalyticsAdapter) {
   let consent = false;
+  let adapter = initialAdapter;
   return {
+    setAdapter(next: AnalyticsAdapter): void {
+      adapter = next;
+    },
     setConsent(granted: boolean): void {
       consent = granted;
     },
@@ -45,5 +50,6 @@ export function createAnalytics(adapter?: AnalyticsAdapter) {
   };
 }
 
-// No adapter, provider script or optional tracking is connected in Phase 2.
+// The GA4 adapter is attached only when PUBLIC_GA4_MEASUREMENT_ID is set at
+// build time and the visitor consents (see src/lib/ga4.ts).
 export const analytics = createAnalytics();

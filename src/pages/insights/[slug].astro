@@ -3,6 +3,8 @@ import { render, type CollectionEntry } from 'astro:content';
 import PageLayout from '../../layouts/PageLayout.astro';
 import { getPublishedInsights } from '../../lib/content.ts';
 import type { BreadcrumbItem } from '../../types/site.ts';
+import JsonLd from '../../components/seo/JsonLd.astro';
+import { articleSchema } from '../../lib/structured-data.ts';
 
 export async function getStaticPaths() {
   const insights = await getPublishedInsights();
@@ -31,12 +33,26 @@ const breadcrumbs: BreadcrumbItem[] = [
   path={`/insights/${entry.data.slug}/`}
   canonicalURL={entry.data.canonicalURL}
   breadcrumbs={breadcrumbs}
+  eyebrow={entry.data.category.toUpperCase()}
+  type="article"
   noindex={entry.data.draft}
 >
+  <JsonLd
+    slot="head"
+    data={articleSchema({
+      title: entry.data.title,
+      description: entry.data.description,
+      path: `/insights/${entry.data.slug}/`,
+      authorName: entry.data.author.name,
+      publishedAt: entry.data.publishedAt,
+      updatedAt: entry.data.updatedAt,
+    })}
+  />
   <article class="content-article">
     <header class="article-header">
       <p class="article-meta">
         <span class="category">{entry.data.category}</span>
+        <span>By {entry.data.author.name}</span>
         <time datetime={entry.data.publishedAt}>{entry.data.publishedAt}</time>
       </p>
       <p class="article-lead">{entry.data.description}</p>

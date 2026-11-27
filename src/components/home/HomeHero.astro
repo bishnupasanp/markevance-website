@@ -1,11 +1,6 @@
 ---
 import Container from '../ui/Container.astro';
 import { pipelineStages } from '../../data/pipeline.ts';
-const stages = [
-  { label: 'Generate demand', href: '/how-we-work/#pipeline-traffic' },
-  { label: 'Qualify enquiries', href: '/how-we-work/#pipeline-qualified-lead' },
-  { label: 'Hand off to sales', href: '/how-we-work/#pipeline-meeting' },
-];
 ---
 
 <section class="horizon" aria-labelledby="hero-title">
@@ -23,41 +18,14 @@ const stages = [
     />
   </picture>
   <Container class="horizon-inner">
-    <div class="horizon-copy">
-      <p class="studio-label">
-        <span class="label-rule" aria-hidden="true"></span> Growth marketing ·
-        Nepal
-      </p>
-      <h1 id="hero-title">
-        Build a stronger
-        <br />
-        <em>sales pipeline.</em>
-      </h1>
-      <p class="horizon-lead">
-        We help technology and education businesses in Nepal reach the right
-        people and turn enquiries into sales conversations.
-      </p>
-      <div class="horizon-actions">
-        <a class="studio-action" href="/book-consultation/">
-          Book a consultation
-        </a>
-        <a class="horizon-secondary" href="#solutions">
-          Explore solutions
-        </a>
-      </div>
-    </div>
-    <nav
-      class="horizon-stages"
-      aria-label="Explore the growth process"
-      id="commercial-journey"
-    >
-      <span id="growth-system" class="studio-label">
-        Our growth process
-      </span>
-      {stages.map((stage) => (
-        <a href={stage.href}>{stage.label}</a>
-      ))}
-    </nav>
+    <h1 id="hero-title">Turn marketing into qualified pipeline.</h1>
+    <p class="horizon-lead">
+      Markevance finds the buyers, qualifies the interest and books the meeting
+      for B2B technology, software and education businesses in Nepal.
+    </p>
+    <a class="studio-action" href="/book-consultation/">
+      Book a Growth Consultation
+    </a>
     <div class="legacy-anchors" aria-hidden="true">
       {pipelineStages.map((stage) => (
         <span id={`pipeline-${stage.slug}`}></span>

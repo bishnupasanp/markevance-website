@@ -17,7 +17,6 @@ export const mainNavigation: readonly NavigationItem[] = [
   { label: 'Solutions', href: '/services/', children: serviceNavigation },
   { label: 'Industries', href: '/industries/', children: industryNavigation },
   { label: 'How We Work', href: '/how-we-work/' },
-  { label: 'Insights', href: '/insights/' },
   { label: 'About', href: '/about/' },
 ];
 
