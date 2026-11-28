@@ -74,6 +74,38 @@ const sections = {
     'Client access',
     'Invite customers and manage access to the selected workspace.',
   ],
+  leads: [
+    'Inbound leads',
+    'Triage every lead with a recorded reason, and import Formspree submissions.',
+  ],
+  meetings: [
+    'Meetings and briefs',
+    'Log each booked meeting with its handoff brief and publish it to the client.',
+  ],
+  numbers: [
+    'Monthly numbers',
+    'Enter leads, qualified, booked, attended and opportunities for each month.',
+  ],
+  monthly: [
+    'Reports and files',
+    'Write monthly reports and share proposals, contracts and invoices.',
+  ],
+  approvals: [
+    'Approvals',
+    'Send ads, landing pages and sequences to the client for sign-off.',
+  ],
+  requests: [
+    'Client requests',
+    'Respond to requests and keep their status current.',
+  ],
+  onboarding: [
+    'Onboarding and definitions',
+    'Track onboarding steps and publish the agreed ICP and lead definitions.',
+  ],
+  team: [
+    'Team and roles',
+    'Set client user roles and give strategists and SDRs access to clients.',
+  ],
 };
 let section: keyof typeof sections = 'clients';
 let clients: Client[] = [];
@@ -495,6 +527,9 @@ async function load() {
   document.querySelector<HTMLElement>('[data-admin-refresh]')!.hidden = false;
   content.hidden = false;
   updateURL();
+  document.dispatchEvent(
+    new CustomEvent('portal-admin:loaded', { detail: { clientId: selected } }),
+  );
   await refreshGoogleStatus();
 }
 async function refresh() {

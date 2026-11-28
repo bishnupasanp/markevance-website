@@ -230,5 +230,39 @@ select pg_temp.expect((select bool_and(actor_role = 'client') from public.portal
 select pg_temp.expect((select count(*) = 0 from public.portal_audit_entries(null, 500) where 'contact_email' = any(changed)), 'audit stores column names only');
 reset role;
 
+-- Operations the admin screens perform ----------------------------------------
+reset role;
+set local role authenticated;
+select pg_temp.act('00000000-0000-0000-0000-0000000000a2');
+-- Monthly numbers are saved with an upsert on (client_id, month).
+insert into public.portal_monthly_metrics(client_id, month, leads, qualified, booked, attended, opportunities, published)
+  values ('11111111-1111-1111-1111-111111111111', '2026-11-01', 50, 20, 8, 6, 3, true)
+  on conflict (client_id, month) do update set leads = excluded.leads, qualified = excluded.qualified,
+    booked = excluded.booked, attended = excluded.attended, opportunities = excluded.opportunities;
+select pg_temp.expect((select leads = 50 from public.portal_monthly_metrics where month = '2026-11-01'), 'strategist upserts a month');
+-- Members list with roles for the Team screen.
+select pg_temp.expect((select count(*) = 2 from public.portal_memberships where client_id = '11111111-1111-1111-1111-111111111111'), 'strategist reads assigned client members');
+select pg_temp.expect_error($$select * from public.portal_list_members()$$, 'member email list stays owner-only');
+select public.portal_set_member_role('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-0000000000b2', 'admin');
+select public.portal_set_member_role('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-0000000000b2', 'viewer');
+select pg_temp.expect_error($$select public.portal_set_member_role('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-0000000000c1', 'viewer')$$, 'strategist cannot change roles on other clients');
+-- Approvals: withdraw a pending item; documents: toggle visibility; requests: status.
+update public.portal_approvals set status = 'withdrawn' where id = '44444444-4444-4444-4444-444444444441';
+select pg_temp.expect((select status = 'withdrawn' from public.portal_approvals where id = '44444444-4444-4444-4444-444444444441'), 'strategist withdraws approval');
+update public.portal_requests set status = 'waiting_on_client' where client_id = '11111111-1111-1111-1111-111111111111';
+select pg_temp.expect((select bool_and(status = 'waiting_on_client') from public.portal_requests where client_id = '11111111-1111-1111-1111-111111111111'), 'strategist updates request status');
+insert into public.portal_documents(client_id, kind, title, file_path, visible_to_client)
+  values ('11111111-1111-1111-1111-111111111111', 'invoice', 'Nov invoice', '11111111-1111-1111-1111-111111111111/1764300000000-nov.pdf', false);
+update public.portal_documents set visible_to_client = true where title = 'Nov invoice';
+insert into public.portal_onboarding_items(client_id, label, owner, category, position)
+  values ('11111111-1111-1111-1111-111111111111', 'Share Google Ads access', 'client', 'access', 80);
+select public.portal_set_onboarding_done((select id from public.portal_onboarding_items where position = 20), true);
+select pg_temp.expect((select done from public.portal_onboarding_items where position = 20), 'strategist ticks a Markevance step');
+-- SDR may log effort and briefs but not numbers or roles.
+select pg_temp.act('00000000-0000-0000-0000-0000000000a3');
+select pg_temp.expect_error($$insert into public.portal_monthly_metrics(client_id, month) values ('11111111-1111-1111-1111-111111111111', '2026-08-01')$$, 'sdr cannot enter numbers');
+select pg_temp.expect_error($$select public.portal_set_member_role('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-0000000000b2', 'admin')$$, 'sdr cannot change roles');
+reset role;
+
 \echo 'ALL PORTAL ACCESS TESTS PASSED'
 rollback;
