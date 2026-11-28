@@ -1,7 +1,7 @@
 ---
 title: 'Fixing Student Enquiry-to-Admission Drop-Off for Private Colleges and IT Institutes in Nepal'
 description: 'A practical guide for Nepali colleges and IT institutes: find where student enquiries drop off before admission, fix each stage and measure it.'
-slug: 'student-enquiry-to-admission-funnel'
+slug: 'admission-drop-off-guide'
 author:
   name: 'Bishnu Nakarmi'
 publishedAt: '2026-11-25'
