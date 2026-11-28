@@ -1538,6 +1538,182 @@ function renderTeam() {
   );
 }
 
+// --- Connections (Meta Ads, Google Ads, HubSpot, Brevo) -------------------------
+
+const providerNames: Record<string, string> = {
+  meta_ads: 'Meta Ads',
+  google_ads: 'Google Ads',
+  hubspot: 'HubSpot',
+  brevo: 'Brevo',
+};
+let agency: { meta?: boolean; google?: boolean } = {};
+
+async function syncFunction(body: Record<string, unknown>) {
+  const { data, error } = await db!.functions.invoke('portal-sync', { body });
+  if (error) {
+    let message = 'The sync service could not be reached.';
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      try {
+        const payload = await context.json();
+        if (typeof payload.error === 'string') message = payload.error;
+      } catch {
+        /* keep the safe fallback */
+      }
+    }
+    throw new Error(message);
+  }
+  return data as Record<string, unknown>;
+}
+
+function renderConnections() {
+  const list = el('div', '', 'admin-stack');
+  const items = state.integrations ?? [];
+  if (!items.length)
+    list.append(emptyNote('No tools connected for this client yet.'));
+  for (const item of items) {
+    const provider = s(item.provider);
+    const row = el('div', '', 'admin-actions');
+    const sync = button(
+      'Sync now',
+      () =>
+        void run(sync, `Syncing ${providerNames[provider]}…`, async () => {
+          const result = await syncFunction({
+            action: 'sync',
+            client_id: clientId,
+            provider,
+          });
+          if (result.ok !== true)
+            throw new Error(
+              String(result.message ?? 'The sync did not finish.'),
+            );
+          return `${providerNames[provider]} synced.`;
+        }),
+    );
+    const paused = item.status === 'paused';
+    const pause = button(
+      paused ? 'Resume' : 'Pause',
+      () =>
+        void run(pause, 'Saving…', async () => {
+          await check(
+            db!.rpc('portal_pause_integration', {
+              p_client_id: clientId,
+              p_provider: provider,
+              p_paused: !paused,
+            }),
+          );
+          return paused ? 'Sync resumed.' : 'Sync paused.';
+        }),
+    );
+    const remove = button('Disconnect', () => {
+      if (
+        !confirm(
+          `Disconnect ${providerNames[provider]}? Its stored key and all data synced from it will be deleted.`,
+        )
+      )
+        return;
+      void run(remove, 'Disconnecting…', async () => {
+        await check(
+          db!.rpc('portal_remove_integration', {
+            p_client_id: clientId,
+            p_provider: provider,
+          }),
+        );
+        return `${providerNames[provider]} disconnected and its data removed.`;
+      });
+    });
+    row.append(sync, pause, remove);
+    const meta = [
+      s(item.account_ref),
+      pretty(item.status),
+      item.last_synced_at
+        ? `last synced ${when(item.last_synced_at)}`
+        : 'not synced yet',
+    ].join(' · ');
+    const children: Node[] = [];
+    if (item.last_error)
+      children.push(
+        el('p', `Last error: ${s(item.last_error)}`, 'portal-muted'),
+      );
+    children.push(row);
+    list.append(
+      details(
+        providerNames[provider] ?? provider,
+        meta,
+        Boolean(item.last_error),
+        ...children,
+      ),
+    );
+  }
+  const setup = el('p', '', 'portal-muted');
+  setup.textContent = `Agency credentials: Meta Ads ${agency.meta ? 'ready' : 'not set up'}, Google Ads ${agency.google ? 'ready' : 'not set up'}. HubSpot and Brevo use a key per client, entered below. See portal/README.md, Connectors.`;
+  const connect = form(
+    [
+      {
+        name: 'provider',
+        label: 'Tool',
+        type: 'select',
+        options: [
+          ['meta_ads', 'Meta Ads'],
+          ['google_ads', 'Google Ads'],
+          ['hubspot', 'HubSpot CRM'],
+          ['brevo', 'Brevo email'],
+        ],
+      },
+      {
+        name: 'account_ref',
+        label: 'Account ID',
+        required: true,
+        max: 120,
+        hint: 'Meta: act_1234567890 · Google Ads: 123-456-7890 · HubSpot: account ID · Brevo: a short label',
+      },
+      {
+        name: 'pipeline_id',
+        label: 'HubSpot pipeline ID (optional)',
+        max: 64,
+        hint: 'Leave empty for the default pipeline.',
+      },
+      {
+        name: 'secret',
+        label: 'Access token or API key (HubSpot, Brevo)',
+        type: 'text',
+        max: 400,
+        hint: 'Stored encrypted. It is never shown again. Leave empty to keep the saved one.',
+      },
+    ],
+    'Save connection',
+    async (v) => {
+      const provider = v.text('provider') ?? 'meta_ads';
+      const settings: Record<string, string> = {};
+      if (provider === 'hubspot' && v.text('pipeline_id'))
+        settings.pipeline_id = v.text('pipeline_id')!;
+      await check(
+        db!.rpc('portal_save_integration', {
+          p_client_id: clientId,
+          p_provider: provider,
+          p_account_ref: v.text('account_ref'),
+          p_settings: settings,
+          p_secret: v.text('secret'),
+        }),
+      );
+      return `${providerNames[provider]} saved. Use Sync now to test it.`;
+    },
+  );
+  const secretField = connect.elements.namedItem(
+    'secret',
+  ) as HTMLInputElement | null;
+  if (secretField) {
+    secretField.type = 'password';
+    secretField.autocomplete = 'off';
+    secretField.spellcheck = false;
+  }
+  put(
+    'tools',
+    card('Connected tools', setup, list),
+    card('Connect a tool', connect),
+  );
+}
+
 // --- Loading -------------------------------------------------------------------
 
 function renderAll() {
@@ -1569,6 +1745,7 @@ function renderAll() {
   renderRequests();
   renderOnboarding();
   renderTeam();
+  renderConnections();
 }
 
 async function load() {
@@ -1642,6 +1819,19 @@ async function load() {
       ),
       check(db.rpc('portal_list_staff')),
     ]);
+    const integrations = await db
+      .from('portal_integrations')
+      .select('provider,account_ref,settings,status,last_synced_at,last_error')
+      .eq('client_id', clientId)
+      .order('provider');
+    // Before phase 3 is applied the table is missing; the section then stays empty.
+    next.integrations = integrations.error
+      ? []
+      : ((integrations.data ?? []) as Row[]);
+    if (!integrations.error)
+      agency = (await syncFunction({ action: 'status' }).catch(
+        () => ({}),
+      )) as typeof agency;
     const roleOf = new Map(
       (roles.data ?? []).map((r: Row) => [s(r.user_id), s(r.role)]),
     );

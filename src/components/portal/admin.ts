@@ -102,6 +102,10 @@ const sections = {
     'Onboarding and definitions',
     'Track onboarding steps and publish the agreed ICP and lead definitions.',
   ],
+  tools: [
+    'Connected tools',
+    'Connect Meta Ads, Google Ads, HubSpot and Brevo, and check each sync.',
+  ],
   team: [
     'Team and roles',
     'Set client user roles and give strategists and SDRs access to clients.',

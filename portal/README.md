@@ -230,3 +230,43 @@ in the dump; keep the originals of reports and contracts elsewhere too.
 two active projects, pause after a week of inactivity, no automatic backups and no
 leaked-password protection. Upgrade to Pro when a client depends on the portal
 daily and the backup workflow alone is not enough.
+
+## Phase 3: connected tools (`portal/phase-3-connectors.sql`)
+
+Syncs Meta Ads, Google Ads, HubSpot deals and Brevo email campaigns into the portal once a day. Clients see the data on their dashboard and never see tokens.
+
+### Security model
+
+- Browsers can only **read** synced rows (RLS: same `portal_can_read` rule as the rest of the workspace). Only the `service_role` can write.
+- Per-client keys (HubSpot, Brevo) are stored in **Supabase Vault**. Browsers cannot read the `secret_id` or `sync_token` columns, and keys are never shown again after saving.
+- Agency-wide credentials (Meta, Google Ads) live only in Edge Function secrets.
+- A sync claims a 10-minute lease with a random token. A late or duplicate run cannot overwrite newer data.
+- Provider errors are reduced to fixed messages, so tokens or API responses never reach the database or the screen.
+- Disconnecting a tool deletes its Vault key and all data synced from it. Saves, pauses and removals are written to the audit log.
+
+### Setup
+
+1. Run `portal/phase-3-connectors.sql` in the SQL editor (after Phases 1 and 2).
+2. Deploy the function: `supabase functions deploy portal-sync --no-verify-jwt` (it checks the caller itself, like `portal-admin`).
+3. Set the function secrets you need (`supabase secrets set NAME=value`):
+
+| Tool       | Secrets / per-client key                                                                                                                                                                               | How to get it                                                                                                                                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Meta Ads   | `PORTAL_META_TOKEN` (optional `PORTAL_META_API_VERSION`, default `v27.0`)                                                                                                                              | Business Settings > System users > add a system user, assign each client ad account (view performance), generate a token with `ads_read`.                                                                                                                                 |
+| Google Ads | `PORTAL_GOOGLE_ADS_DEVELOPER_TOKEN`, `PORTAL_GOOGLE_ADS_CLIENT_ID`, `PORTAL_GOOGLE_ADS_CLIENT_SECRET`, `PORTAL_GOOGLE_ADS_REFRESH_TOKEN`, `PORTAL_GOOGLE_ADS_LOGIN_CUSTOMER_ID` (your manager account) | Apply for a developer token in your Google Ads manager account (API Center). **Basic access needs Google's approval**; test access only works on test accounts. Create an OAuth client in Google Cloud and a refresh token for a user with access to the manager account. |
+| HubSpot    | Per-client private app token, entered in the admin screen                                                                                                                                              | In the client's HubSpot: Settings > Integrations > Private apps, scopes `crm.objects.deals.read` and `crm.schemas.deals.read`.                                                                                                                                            |
+| Brevo      | Per-client API key, entered in the admin screen                                                                                                                                                        | In the client's Brevo: SMTP & API > API keys.                                                                                                                                                                                                                             |
+
+4. In **Administration > Connected tools**, pick a client, save each connection, then press **Sync now** to test it.
+5. Turn on the daily schedule: store the service key in Vault and run `portal/phase-3-schedule.sql` (instructions in the file).
+
+### What syncs
+
+- **Ads:** the last 30 complete days, per campaign per day (spend, impressions, clicks, leads), re-synced daily so late conversions land. Older days are kept.
+- **HubSpot:** all deals in the chosen pipeline (default pipeline unless set), with stage names and order, won/lost, amount and dates.
+- **Brevo:** sent campaigns from the last 180 days, with delivery, opens, clicks, unsubscribes, bounces and complaints.
+- The dashboard reads it all through `portal_channel_summary(client, from, to)`.
+
+### Free plan limits
+
+Every 30 minutes the schedule syncs up to 4 due connections, so each connection syncs about once a day. 20 clients with 4 tools each is about 80 function calls a day, well inside the free Edge Function quota.
