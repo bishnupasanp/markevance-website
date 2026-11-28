@@ -128,3 +128,105 @@ exposed, use a fixed empty search path, and check the caller's admin registry en
 `portal_is_admin()` returns only the caller's own status. The private admin table
 has default-deny RLS and no browser privileges. Leaked-password protection remains
 unavailable on the current Free plan.
+
+## Phases 1 and 2 (`portal/phase-1-2.sql`)
+
+Apply once in the Supabase SQL editor, after `schema.sql` and `admin.sql`. The
+file runs in one transaction and refuses to run twice. Existing clients, members,
+tasks, reports and Google connections are kept; existing members become client
+admins.
+
+### Who can do what
+
+| Role          | How it is granted                                                                    | Can do                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Owner         | Row in `portal_private.admins`                                                       | Everything, including staff, audit log and deleting leads                                                                     |
+| Strategist    | `portal_set_staff(email, 'strategist')` + `portal_assign_staff(email, client, true)` | Leads; plan, publish and upload for assigned clients                                                                          |
+| SDR           | `portal_set_staff(email, 'sdr')` + assignment                                        | Read leads; write meeting briefs and requests for assigned clients                                                            |
+| Client admin  | Membership with role `admin` (default)                                               | Read own workspace; record meeting outcomes, tick client checklist items, approve or request changes, raise requests, comment |
+| Client viewer | `portal_set_member_role(client, user, 'viewer')`                                     | Read own workspace only                                                                                                       |
+
+Clients never write tables directly: every client action goes through a function
+that checks the caller, validates input and applies a rate limit. Staff cannot
+approve on a client's behalf, records cannot move between workspaces, and the
+server sets `created_by`, timestamps and publish times.
+
+### What was added
+
+- Phase 1: `portal_leads` (Formspree leads, triage with a required reason, CSV
+  import via `portal_import_leads`), `portal_engagements`, `portal_meetings`
+  (handoff briefs; clients see published ones), `portal_monthly_metrics`
+  (leads, qualified, booked, attended, opportunities kept separate),
+  `portal_reports` (5-part summary plus optional PDF), `portal_documents`,
+  `portal_onboarding_items` (`portal_seed_onboarding` adds the standard 7 steps),
+  member roles, staff roles, and `portal_overview(client)` for the Overview screen.
+- Phase 2: `portal_approvals` (`portal_decide_approval`), `portal_requests`
+  (`portal_create_request`, `portal_close_request`), `portal_comments`
+  (`portal_add_comment`), `portal_campaigns` and `portal_campaign_months`,
+  versioned `portal_definitions` (`portal_publish_definitions`, append-only),
+  `portal_content_items`, `portal_effort_entries` (staff only) and
+  `portal_library_items` (staff only).
+- An append-only audit log of who changed which columns (not the values), read
+  with `portal_audit_entries()` by the owner only.
+- The private `portal-files` storage bucket (25 MB per file; PDF, images, CSV and
+  Office files). Paths are `<client_id>/<file-name>`; staff templates use
+  `library/<file-name>`. A client can download a file only when it is attached to
+  a published report, a visible document or an approval in their own workspace.
+
+### Testing
+
+`scripts/test-portal-sql.sh` builds a throwaway local Postgres database with
+Supabase stand-ins (`tests/sql/supabase-stub.sql`), applies all migrations and runs
+`tests/portal-admin.sql` plus `tests/sql/portal-phase-1-2.test.sql`. The second
+file signs in as owner, strategist, SDR, client admin, client viewer, a second
+client, an outsider and an anonymous visitor, and checks each can do exactly what
+the table above allows. Both files roll back, so they can also be run in the
+Supabase SQL editor after applying the migration. `npm test` includes static
+checks that every new table has RLS and auditing.
+
+### Email: send Auth emails through Resend (free)
+
+Supabase's built-in sender is for testing only and has very low limits. Resend's
+free plan allows 100 emails a day and 3,000 a month, which is plenty for invites
+and password resets.
+
+1. Create a Resend account and add the domain `markevance.com` (or a subdomain
+   such as `mail.markevance.com`). Add the DNS records Resend shows (SPF/DKIM TXT
+   and MX for the return path) wherever the domain's DNS is managed, then verify.
+2. In Resend, create an SMTP API key with sending access only.
+3. In Supabase: Authentication > Emails > SMTP Settings > Enable custom SMTP.
+   Host `smtp.resend.com`, port `465`, username `resend`, password = the API key,
+   sender `no-reply@markevance.com`, sender name `Markevance`.
+4. Authentication > Rate limits: keep email sending low (for example 30 per hour).
+   Disable click tracking in Resend so sign-in links are not rewritten.
+5. Send yourself an invite and a password reset to confirm delivery.
+
+Keep public sign-up disabled. Only invited accounts can sign in.
+
+### Backups and keep-alive (free)
+
+`.github/workflows/portal-backup.yml` runs daily on GitHub Actions. It pings the
+project (Free projects pause after a week of inactivity), dumps the portal
+schemas, encrypts the dump with [age](https://age-encryption.org) and keeps it
+for 30 days as a workflow artifact. The repository is public, so the workflow
+refuses to run without encryption.
+
+1. On your own computer: `age-keygen -o markevance-backup.key`. Store this file
+   offline (password manager or USB). The `age1...` line it prints is the public key.
+2. GitHub > Settings > Secrets and variables > Actions, add `SUPABASE_DB_URL`
+   (Supabase > Connect > Session pooler), `BACKUP_AGE_RECIPIENT` (the `age1...` key),
+   `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
+3. Actions > Portal backup > Run workflow, and check the artifact appears.
+4. To restore: download the artifact, `age -d -i markevance-backup.key portal-*.dump.age > portal.dump`,
+   then `pg_restore --no-owner --no-privileges -d "<target db url>" portal.dump`.
+
+GitHub disables scheduled workflows after 60 days without a commit in the
+repository; re-enable it under Actions if that happens. Files in Storage are not
+in the dump; keep the originals of reports and contracts elsewhere too.
+
+### Free plan limits to watch
+
+500 MB database, 1 GB file storage, 5 GB egress, 50,000 monthly active users,
+two active projects, pause after a week of inactivity, no automatic backups and no
+leaked-password protection. Upgrade to Pro when a client depends on the portal
+daily and the backup workflow alone is not enough.

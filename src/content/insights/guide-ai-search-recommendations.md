@@ -1,7 +1,7 @@
 ---
 title: 'How Nepali B2B Companies Get Recommended by ChatGPT, Gemini and Google AI'
 description: 'A practical SEO, AEO and GEO guide for Nepali B2B companies: how AI assistants find and describe a business, and what to fix on and off your site.'
-slug: 'evidence-led-content-ai-search'
+slug: 'nepal-b2b-ai-search-recommendations'
 author:
   name: 'Bishnu Nakarmi'
 publishedAt: '2026-11-25'

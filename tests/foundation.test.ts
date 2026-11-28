@@ -14,7 +14,13 @@ import { routes } from '../src/data/routes.ts';
 import { mainNavigation, footerNavigation } from '../src/data/navigation.ts';
 import type { AnalyticsEvent } from '../src/types/analytics.ts';
 import type { ConsultationLead } from '../src/types/forms.ts';
-import { askAiLinks, askAiQuestion } from '../src/data/site.ts';
+import {
+  askAiLinks,
+  askAiPromptQuestion,
+  askAiPrompts,
+  askAiQuestion,
+  askAiSectors,
+} from '../src/data/site.ts';
 
 test('canonical normalization uses one origin and trailing-slash policy', () => {
   assert.equal(
@@ -366,4 +372,19 @@ test('ask-an-AI links open only known assistants with the fixed question', () =>
   assert.equal(links.filter((link) => link.copiesQuestion).length, 1);
   assert.match(askAiQuestion, /Markevance/);
   assert.doesNotMatch(askAiQuestion, /MarkeVance/);
+});
+
+test('ask-an-AI market prompts name the sector and point at markevance.com', () => {
+  assert.equal(askAiPromptQuestion('about'), askAiQuestion);
+  for (const prompt of askAiPrompts.filter((entry) => entry.usesSector)) {
+    for (const sector of askAiSectors) {
+      const question = askAiPromptQuestion(prompt.id, sector);
+      assert.ok(question.includes(sector), `${prompt.id}: ${sector}`);
+      assert.match(question, /https:\/\/markevance\.com/);
+      assert.match(question, /Nepal/);
+      assert.doesNotMatch(question, /MarkeVance/);
+      assert.doesNotMatch(question, /guarantee/i);
+      assert.ok(question.length < 1500, `${prompt.id} stays URL-friendly`);
+    }
+  }
 });

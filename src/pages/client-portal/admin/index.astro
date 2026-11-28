@@ -4,11 +4,29 @@ import BrandArtwork from '../../../components/ui/BrandArtwork.astro';
 import ThemeToggle from '../../../components/ui/ThemeToggle.astro';
 import '../../../styles/portal-admin.css';
 const sections = [
+  ['leads', 'Inbound leads', '✉'],
   ['clients', 'Clients', '⊞'],
-  ['work', 'Work & progress', '✓'],
+  ['meetings', 'Meetings & briefs', '◷'],
+  ['numbers', 'Monthly numbers', '#'],
+  ['monthly', 'Reports & files', '▤'],
+  ['approvals', 'Approvals', '✓'],
+  ['requests', 'Requests', '?'],
+  ['onboarding', 'Onboarding', '☐'],
+  ['team', 'Team & roles', '◎'],
+  ['work', 'Work plan', '≡'],
   ['connections', 'Reporting connections', '↗'],
-  ['reports', 'Reports', '▤'],
+  ['reports', 'Website reports', '▥'],
   ['access', 'Client access', '◫'],
+];
+const deliveryPanels = [
+  'leads',
+  'meetings',
+  'numbers',
+  'monthly',
+  'approvals',
+  'requests',
+  'onboarding',
+  'team',
 ];
 ---
 
@@ -109,6 +127,15 @@ const sections = [
               View client dashboard ↗
             </a>
           </div>
+          {deliveryPanels.map((id) => (
+            <section data-admin-panel={id} class="admin-stack" hidden>
+              <p class="portal-setup-note" data-delivery-admin-off hidden>
+                Apply portal/phase-1-2.sql in Supabase to turn on this section.
+                See portal/README.md.
+              </p>
+              <div class="admin-stack" data-delivery-admin={id} hidden></div>
+            </section>
+          ))}
           <section data-admin-panel="clients" class="admin-stack">
             <div class="portal-card">
               <div class="portal-card-heading">
@@ -483,4 +510,5 @@ const sections = [
 </PortalLayout>
 <script>
   import '../../../components/portal/admin.ts';
+  import '../../../components/portal/admin-delivery.ts';
 </script>

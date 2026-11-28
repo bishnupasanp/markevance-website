@@ -1,0 +1,84 @@
+# Daily encrypted backup of the portal database, plus a keep-alive.
+#
+# Supabase's Free plan has no automatic backups and pauses projects after a
+# week with little activity. This workflow (free on GitHub) dumps the portal
+# schemas once a day, encrypts the dump with age, and keeps it as a workflow
+# artifact for 30 days. The dump and the REST ping also count as activity.
+#
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL         Session pooler connection string from Supabase
+#                           (Connect > Session pooler). Contains the DB password.
+#   BACKUP_AGE_RECIPIENT    Your age public key (age1...). Keep the private key
+#                           offline; only it can decrypt a backup.
+#   SUPABASE_URL            https://<project-ref>.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY  The public publishable key (already public in the site build).
+#
+# The workflow refuses to run without encryption. Uploaded files in Storage are
+# not included; download those separately if you need them.
+name: Portal backup
+
+on:
+  schedule:
+    - cron: '17 20 * * *' # 02:02 Nepal time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Check configuration
+        run: |
+          for name in SUPABASE_DB_URL BACKUP_AGE_RECIPIENT SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Missing secret $name"; exit 1; fi
+          done
+          case "$BACKUP_AGE_RECIPIENT" in age1*) ;; *) echo "::error::BACKUP_AGE_RECIPIENT must be an age public key"; exit 1 ;; esac
+
+      - name: Keep the project active
+        run: |
+          curl --fail --silent --show-error --max-time 30 -o /dev/null \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" "$SUPABASE_URL/auth/v1/health"
+
+      - name: Install PostgreSQL 17 client and age
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17 age
+
+      - name: Dump and encrypt
+        run: |
+          set -euo pipefail
+          umask 077
+          stamp="$(date -u +%Y%m%dT%H%MZ)"
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          # Data and schema for the portal only. Auth users are included so
+          # memberships can be restored; password hashes stay encrypted at rest.
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --format=custom --no-owner --no-privileges \
+            --schema=public --schema=portal_private \
+            --table=auth.users --table=storage.buckets --table=storage.objects \
+            | age --encrypt --recipient "$BACKUP_AGE_RECIPIENT" --output "portal-$stamp.dump.age"
+          test -s "portal-$stamp.dump.age"
+          ls -l "portal-$stamp.dump.age"
+
+      - name: Keep the encrypted backup for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-backup-${{ env.STAMP }}
+          path: portal-*.dump.age
+          retention-days: 30
+          if-no-files-found: error

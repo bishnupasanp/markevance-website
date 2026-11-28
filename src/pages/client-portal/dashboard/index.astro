@@ -4,11 +4,17 @@ import BrandArtwork from '../../../components/ui/BrandArtwork.astro';
 import ThemeToggle from '../../../components/ui/ThemeToggle.astro';
 const sections = [
   ['overview', 'Overview'],
-  ['performance', 'Performance'],
+  ['pipeline', 'Pipeline'],
+  ['approvals', 'Approvals'],
+  ['requests', 'Requests'],
+  ['onboarding', 'Onboarding'],
   ['work', 'Work plan'],
-  ['reports', 'Reports'],
+  ['performance', 'Website'],
+  ['reports', 'Reports & files'],
   ['workspace', 'Workspace'],
 ];
+const unavailable =
+  'This section turns on once your Markevance team finishes setting up your workspace.';
 ---
 
 <PortalLayout title="Client workspace" path="/client-portal/dashboard/">
@@ -39,6 +45,11 @@ const sections = [
             aria-current={id === 'overview' ? 'page' : undefined}
           >
             {label}
+            {id === 'approvals' && (
+              <small data-count="approvals" hidden>
+                <span class="sr-only">Waiting: </span>
+              </small>
+            )}
             {id === 'work' && (
               <small>
                 <span class="sr-only">In progress: </span>
@@ -118,6 +129,11 @@ const sections = [
           Loading your workspace…
         </p>
         <div data-portal-content hidden>
+          <p class="delivery-live" role="status" data-delivery-live></p>
+          <p class="portal-setup-note" data-viewer-note hidden>
+            You have view-only access. Your company’s portal admin can approve
+            items, record meeting outcomes and raise requests.
+          </p>
           <section
             class="priority-brief portal-section"
             data-panel="overview"
@@ -135,6 +151,111 @@ const sections = [
                 View work plan
               </a>
             </div>
+          </section>
+          <div
+            class="delivery-grid portal-section"
+            data-panel="overview"
+            data-delivery-content
+            hidden
+          >
+            <section class="portal-card" aria-labelledby="needs-title">
+              <div class="portal-card-heading">
+                <h2 id="needs-title">Needs your action</h2>
+              </div>
+              <div data-delivery="actions"></div>
+            </section>
+            <section class="portal-card" aria-labelledby="month-title">
+              <div class="portal-card-heading">
+                <h2 id="month-title">This month’s pipeline</h2>
+                <a class="portal-small-button" href="#pipeline">
+                  All months
+                </a>
+              </div>
+              <div data-delivery="funnel-overview"></div>
+            </section>
+          </div>
+          <p
+            class="portal-setup-note portal-section"
+            data-panel="pipeline approvals requests onboarding"
+            data-delivery-unavailable
+          >
+            {unavailable}
+          </p>
+          <section
+            class="portal-card portal-section"
+            data-panel="pipeline"
+            data-delivery-content
+            aria-labelledby="funnel-title"
+            hidden
+          >
+            <div class="portal-card-heading">
+              <h2 id="funnel-title">Pipeline by month</h2>
+            </div>
+            <div data-delivery="funnel"></div>
+            <div data-delivery="funnel-history"></div>
+          </section>
+          <section
+            class="portal-card portal-section"
+            data-panel="pipeline"
+            data-delivery-content
+            aria-labelledby="meetings-title"
+            hidden
+          >
+            <div class="portal-card-heading">
+              <h2 id="meetings-title">Meetings and briefs</h2>
+            </div>
+            <div class="delivery-list" data-delivery="meetings"></div>
+          </section>
+          <section
+            class="portal-card portal-section"
+            data-panel="approvals"
+            data-delivery-content
+            aria-labelledby="approvals-title"
+            hidden
+          >
+            <div class="portal-card-heading">
+              <h2 id="approvals-title">Items for your sign-off</h2>
+            </div>
+            <div class="delivery-list" data-delivery="approvals"></div>
+          </section>
+          <section
+            class="portal-card portal-section"
+            data-panel="requests"
+            data-delivery-content
+            aria-labelledby="new-request-title"
+            hidden
+          >
+            <div class="portal-card-heading">
+              <h2 id="new-request-title">Your requests</h2>
+            </div>
+            <div data-delivery="request-form"></div>
+            <div class="delivery-list" data-delivery="requests"></div>
+          </section>
+          <section
+            class="portal-card portal-section"
+            data-panel="onboarding"
+            data-delivery-content
+            aria-labelledby="onboarding-title"
+            hidden
+          >
+            <div class="portal-card-heading">
+              <h2 id="onboarding-title">Getting started</h2>
+            </div>
+            <div data-delivery="onboarding"></div>
+          </section>
+          <section
+            class="portal-card portal-section"
+            data-panel="reports"
+            data-delivery-content
+            aria-labelledby="monthly-reports-title"
+            hidden
+          >
+            <div class="portal-card-heading">
+              <h2 id="monthly-reports-title">Monthly reports</h2>
+            </div>
+            <div class="delivery-list" data-delivery="reports"></div>
+            <h3 class="portal-subheading">Shared files</h3>
+            <div data-delivery="documents"></div>
           </section>
           <p
             class="portal-setup-note portal-section"
@@ -370,6 +491,18 @@ const sections = [
               Source connections are configured by your Markevance team. Each
               update is published to your business’s workspace.
             </p>
+          </section>
+          <section
+            class="portal-card portal-section"
+            data-panel="workspace"
+            data-delivery-content
+            aria-labelledby="definitions-title"
+            hidden
+          >
+            <div class="portal-card-heading">
+              <h2 id="definitions-title">What we agreed to count</h2>
+            </div>
+            <div data-delivery="definitions"></div>
           </section>
           <footer class="portal-dashboard-footer">
             <span data-updated-label></span>

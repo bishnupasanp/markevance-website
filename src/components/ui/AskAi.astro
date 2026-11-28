@@ -1,5 +1,10 @@
 ---
-import { askAiLinks, askAiQuestion } from '../../data/site.ts';
+import {
+  askAiLinks,
+  askAiPrompts,
+  askAiQuestion,
+  askAiSectors,
+} from '../../data/site.ts';
 interface Props {
   // Matches the surface the block sits on.
   tone?: 'light' | 'dark';
@@ -18,10 +23,29 @@ const id = `ask-ai-${tone}`;
   <div class="ask-ai-copy">
     <h3 id={id}>Ask an AI about Markevance</h3>
     <p>
-      See how AI assistants describe us. Each button opens a new tab with a
-      question about Markevance written for you; for Gemini, the question is
-      copied for you to paste.
+      Pick a question, or ask about your own market before you talk to us. Each
+      button opens a new tab with the question written for you; for Gemini, the
+      question is copied for you to paste. Answers come from the assistant, not
+      from Markevance.
     </p>
+  </div>
+  <div class="ask-ai-controls" data-ask-ai-controls hidden>
+    <label>
+      <span>Question</span>
+      <select data-ask-ai-prompt>
+        {askAiPrompts.map((prompt) => (
+          <option value={prompt.id}>{prompt.label}</option>
+        ))}
+      </select>
+    </label>
+    <label data-ask-ai-sector-field hidden>
+      <span>Your sector</span>
+      <select data-ask-ai-sector>
+        {askAiSectors.map((sector) => (
+          <option value={sector}>{sector}</option>
+        ))}
+      </select>
+    </label>
   </div>
   <ul>
     {askAiLinks().map((link) => (
@@ -101,6 +125,38 @@ const id = `ask-ai-${tone}`;
     outline: 3px solid var(--color-brand);
     outline-offset: 3px;
   }
+  .ask-ai-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .ask-ai-controls[hidden],
+  .ask-ai-controls label[hidden] {
+    display: none;
+  }
+  .ask-ai-controls label {
+    display: grid;
+    gap: 0.4rem;
+    flex: 1 1 15rem;
+    color: var(--ask-ai-soft);
+    font: 500 0.8125rem/1.3 var(--font-mono);
+  }
+  .ask-ai-controls select {
+    min-height: var(--touch-target);
+    padding: 0 0.75rem;
+    border: 1px solid var(--ask-ai-rule);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ask-ai-text);
+    font: 400 1rem/1.4 var(--font-sans);
+  }
+  .ask-ai-dark .ask-ai-controls select {
+    background: var(--color-background-dark);
+  }
+  .ask-ai-controls select:focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
   .ask-ai-status:empty {
     display: none;
   }
@@ -115,6 +171,11 @@ const id = `ask-ai-${tone}`;
       column-gap: clamp(2rem, 5vw, 4.5rem);
       align-items: start;
     }
+    .ask-ai-copy {
+      grid-row: span 3;
+    }
+    .ask-ai-controls,
+    .ask-ai ul,
     .ask-ai-status {
       grid-column: 2;
     }

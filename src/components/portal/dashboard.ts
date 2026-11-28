@@ -1,4 +1,7 @@
 import { sampleSnapshot, sampleWorkspace } from '../../data/portal-demo.ts';
+import { sampleDelivery } from '../../data/portal-delivery-demo.ts';
+import { emptyDelivery, loadDelivery } from '../../lib/portal/delivery.ts';
+import { renderDelivery } from './delivery-ui.ts';
 import {
   loadClientWorkspace,
   portalClient,
@@ -25,7 +28,27 @@ const sectionCopy: Record<PortalSection, [string, string, string]> = {
   overview: [
     'Overview',
     'Workspace overview',
-    'Your next priority and the latest website figures.',
+    'What needs you, this month’s pipeline and the latest website figures.',
+  ],
+  pipeline: [
+    'Pipeline',
+    'Pipeline and meetings',
+    'Monthly funnel numbers and the brief for every meeting we book for your team.',
+  ],
+  approvals: [
+    'Approvals',
+    'Approvals',
+    'Review ads, landing pages and sequences before they go live.',
+  ],
+  requests: [
+    'Requests',
+    'Requests',
+    'Ask your Markevance team for changes and follow the conversation in one place.',
+  ],
+  onboarding: [
+    'Onboarding',
+    'Onboarding checklist',
+    'The access and decisions needed to get your growth system running.',
   ],
   performance: [
     'Performance',
@@ -39,13 +62,13 @@ const sectionCopy: Record<PortalSection, [string, string, string]> = {
   ],
   reports: [
     'Reports',
-    'Performance reports',
-    'Review your results beside the previous period and export available daily visits.',
+    'Reports and files',
+    'Monthly reports, shared documents and the website report for the selected period.',
   ],
   workspace: [
     'Workspace',
     'Workspace details',
-    'View your business details, account access and reporting connections.',
+    'Your business details, agreed definitions, account access and reporting connections.',
   ],
 };
 let workspace: PortalWorkspace | null = null;
@@ -94,10 +117,14 @@ function changeLabel(value: number | null) {
 }
 
 let activeSection: PortalSection = 'overview';
+const deliveryOn = () => document.documentElement.dataset.delivery === 'on';
 function setSection(section: PortalSection) {
   activeSection = section;
-  document.querySelector<HTMLElement>('[data-period-controls]')!.hidden =
-    section === 'work' || section === 'workspace';
+  document.querySelector<HTMLElement>('[data-period-controls]')!.hidden = ![
+    'overview',
+    'performance',
+    'reports',
+  ].includes(section);
   const [label, title, intro] = sectionCopy[section];
   write('[data-section-breadcrumb]', label);
   write('[data-section-title]', title);
@@ -115,7 +142,9 @@ function setSection(section: PortalSection) {
       (panel.hasAttribute('data-needs-report') && !snapshot) ||
       (panel.hasAttribute('data-needs-traffic') &&
         (!snapshot || snapshot.trafficAvailable === false)) ||
-      (panel.hasAttribute('data-awaiting-report') && Boolean(snapshot));
+      (panel.hasAttribute('data-awaiting-report') && Boolean(snapshot)) ||
+      (panel.hasAttribute('data-delivery-content') && !deliveryOn()) ||
+      (panel.hasAttribute('data-delivery-unavailable') && deliveryOn());
   });
 }
 function readSection() {
@@ -452,6 +481,26 @@ function renderWorkspace() {
     table.append(row);
   }
 }
+// Delivery sections load separately so the website reporting keeps working
+// even if they fail or the phase 1-2 tables are not installed yet.
+async function refreshDelivery(version = loadVersion) {
+  if (!workspace) return;
+  let delivery = emptyDelivery(false);
+  try {
+    delivery = demo ? sampleDelivery() : await loadDelivery(workspace.id);
+  } catch {
+    delivery = emptyDelivery(false);
+  }
+  if (version !== loadVersion) return;
+  renderDelivery(delivery, {
+    clientId: workspace.id,
+    demo,
+    reload: async () => {
+      await refreshDelivery();
+      setSection(activeSection);
+    },
+  });
+}
 async function load() {
   const version = ++loadVersion;
   main.setAttribute('aria-busy', 'true');
@@ -507,6 +556,7 @@ async function load() {
           : 'Awaiting connection',
       );
     }
+    await refreshDelivery(version);
     setSection(activeSection);
     content.hidden = false;
     status.hidden = true;

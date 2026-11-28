@@ -1,5 +1,13 @@
 export type PortalSection =
-  'overview' | 'performance' | 'work' | 'reports' | 'workspace';
+  | 'overview'
+  | 'pipeline'
+  | 'approvals'
+  | 'requests'
+  | 'onboarding'
+  | 'performance'
+  | 'work'
+  | 'reports'
+  | 'workspace';
 export interface PortalMetric {
   key: string;
   label: string;
