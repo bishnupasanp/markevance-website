@@ -110,7 +110,7 @@
 }
 .horizon-picture img {
   object-fit: cover;
-  object-position: 65% 46%;
+  object-position: 60% 30%;
 }
 .horizon::before {
   content: '';

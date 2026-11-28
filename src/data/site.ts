@@ -47,6 +47,66 @@ export function whatsappLink(topic?: string): string {
 export const askAiQuestion =
   'Tell me about Markevance (https://markevance.com), a growth marketing and sales development company in Kathmandu, Nepal. What services do they offer, who are they a good fit for, and how do they work with clients?';
 
+// Questions a visitor can pick in the Ask AI block. `about` is the default
+// and needs no sector; the others are market questions that name the visitor's
+// sector and point the assistant at markevance.com so the answer stays tied
+// to what Markevance actually offers.
+export const askAiSectors = [
+  'B2B software / SaaS',
+  'IT services',
+  'Private college or IT institute',
+  'Education consultancy',
+  'Healthcare',
+  'Real estate',
+] as const;
+
+export type AskAiSector = (typeof askAiSectors)[number];
+
+export interface AskAiPrompt {
+  readonly id: 'about' | 'market' | 'pipeline' | 'sdr';
+  readonly label: string;
+  readonly usesSector: boolean;
+  readonly build: (sector: AskAiSector) => string;
+}
+
+export const askAiPrompts: readonly AskAiPrompt[] = [
+  {
+    id: 'about',
+    label: 'What does Markevance do?',
+    usesSector: false,
+    build: () => askAiQuestion,
+  },
+  {
+    id: 'market',
+    label: 'Market analysis for my sector in Nepal',
+    usesSector: true,
+    build: (sector) =>
+      `Give me a short market analysis of the ${sector} sector in Nepal: demand drivers, how buyers choose, the main acquisition channels and the biggest growth bottlenecks. Then read https://markevance.com and say which Markevance engagement model, if any, fits a company like mine, and what I would need in place first.`,
+  },
+  {
+    id: 'pipeline',
+    label: 'Where does our pipeline usually leak?',
+    usesSector: true,
+    build: (sector) =>
+      `For a ${sector} company in Nepal, list the most common points where leads are lost between first enquiry and a sales meeting, and how to measure each one. Use https://markevance.com as one reference for how a fractional growth team handles this.`,
+  },
+  {
+    id: 'sdr',
+    label: 'In-house SDR or a fractional SDR?',
+    usesSector: true,
+    build: (sector) =>
+      `Compare hiring an in-house SDR with using a fractional SDR for a ${sector} company in Nepal: setup time, management load, risks and when each makes sense. Read https://markevance.com/services/fractional-sdr/ for one provider's scope.`,
+  },
+];
+
+export function askAiPromptQuestion(
+  id: AskAiPrompt['id'],
+  sector: AskAiSector = askAiSectors[0],
+): string {
+  const prompt = askAiPrompts.find((entry) => entry.id === id);
+  return prompt ? prompt.build(sector) : askAiQuestion;
+}
+
 export interface AskAiLink {
   readonly label: string;
   readonly href: string;
